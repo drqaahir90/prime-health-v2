@@ -1,1 +1,7 @@
-{"projects":{"default":"prime-health-consult"}}
+{
+  "projects": {
+    "default": "prime-health-consult"
+  },
+  "targets": {},
+  "etags": {}
+}
