@@ -8,7 +8,8 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  onSnapshot
+  onSnapshot,
+  Unsubscribe
 } from 'firebase/firestore';
 
 const DB_PREFIX = 'phc_';
@@ -41,6 +42,9 @@ const cache = new Map<string, any[]>();
 // ---- Subscriber registry: collection -> Set of callbacks ----
 const subscribers = new Map<string, Set<() => void>>();
 
+// ---- Active listeners registry to avoid duplicate connections ----
+const activeListeners = new Map<string, Unsubscribe>();
+
 // ---- localStorage helpers ----
 function getCollection<T>(collectionName: string): T[] {
   try {
@@ -53,6 +57,11 @@ function getCollection<T>(collectionName: string): T[] {
 
 function setCollection<T>(collectionName: string, data: T[]): void {
   localStorage.setItem(DB_PREFIX + collectionName, JSON.stringify(data));
+}
+
+// Pre-fill memory cache from localStorage immediately for all collections
+for (const name of FIRESTORE_COLLECTIONS) {
+  cache.set(name, getCollection(name));
 }
 
 export function generateId(): string {
@@ -70,38 +79,30 @@ function notify(collectionName: string): void {
   window.dispatchEvent(new CustomEvent('db-change', { detail: { collection: collectionName } }));
 }
 
-// ---- Initialize Firestore real-time listeners ----
-let listenersInitialized = false;
+// ---- Lazy Firestore real-time listener (Starts on-demand only) ----
+function ensureListener(collectionName: string): void {
+  if (!FIRESTORE_COLLECTIONS.includes(collectionName)) return;
+  if (activeListeners.has(collectionName)) return; // Listener already active
 
-function initFirestoreListeners(): void {
-  if (listenersInitialized) return;
-  listenersInitialized = true;
+  try {
+    const colRef = collection(firestore, collectionName);
+    const unsubscribe = onSnapshot(colRef, (snapshot) => {
+      const items = snapshot.docs.map(docSnap => ({
+        id: docSnap.id,
+        ...docSnap.data()
+      }));
+      cache.set(collectionName, items);
+      setCollection(collectionName, items); // persist for offline / next load
+      notify(collectionName);
+    }, (error) => {
+      console.error(`Firestore listener error [${collectionName}]:`, error);
+    });
 
-  for (const name of FIRESTORE_COLLECTIONS) {
-    // Pre-fill cache from localStorage (leftover from previous session)
-    cache.set(name, getCollection(name));
-
-    try {
-      const colRef = collection(firestore, name);
-      onSnapshot(colRef, (snapshot) => {
-        const items = snapshot.docs.map(docSnap => ({
-          id: docSnap.id,
-          ...docSnap.data()
-        }));
-        cache.set(name, items);
-        setCollection(name, items); // persist for offline / next load
-        notify(name);
-      }, (error) => {
-        console.error(`Firestore listener error [${name}]:`, error);
-      });
-    } catch (error) {
-      console.error(`Failed to init listener [${name}]:`, error);
-    }
+    activeListeners.set(collectionName, unsubscribe);
+  } catch (error) {
+    console.error(`Failed to init listener [${collectionName}]:`, error);
   }
 }
-
-// Start listeners at module load
-initFirestoreListeners();
 
 // ---- The db object ----
 export const db = {
@@ -109,6 +110,7 @@ export const db = {
 
   getAll<T extends { id: string }>(collectionName: string): T[] {
     if (FIRESTORE_COLLECTIONS.includes(collectionName)) {
+      ensureListener(collectionName);
       return (cache.get(collectionName) || []) as T[];
     }
     return getCollection<T>(collectionName);
@@ -116,6 +118,7 @@ export const db = {
 
   getById<T extends { id: string }>(collectionName: string, id: string): T | null {
     if (FIRESTORE_COLLECTIONS.includes(collectionName)) {
+      ensureListener(collectionName);
       const items = (cache.get(collectionName) || []) as T[];
       return items.find(item => item.id === id) || null;
     }
@@ -130,6 +133,7 @@ export const db = {
   ): T[] {
     let items: T[];
     if (FIRESTORE_COLLECTIONS.includes(collectionName)) {
+      ensureListener(collectionName);
       items = [...((cache.get(collectionName) || []) as T[])];
     } else {
       items = getCollection<T>(collectionName);
@@ -148,7 +152,7 @@ export const db = {
         }
         const aStr = String(aVal);
         const bStr = String(bVal);
-        return sort.direction === 'asc' ? aStr.localeCompare(bStr) : bStr.localeCompare(aStr);
+        return sort.direction === 'asc' ? aStr.localeCompare(aStr) : bStr.localeCompare(aStr);
       });
     }
 
@@ -262,6 +266,7 @@ export const db = {
 
   getSingle<T>(collectionName: string): T | null {
     if (FIRESTORE_COLLECTIONS.includes(collectionName)) {
+      ensureListener(collectionName);
       const items = (cache.get(collectionName) || []) as T[];
       return items[0] || null;
     }
@@ -466,4 +471,3 @@ export function initializeDefaults(): void {
     defaultTranslations.forEach(t => db.add('translations', t));
   }
 }
-
