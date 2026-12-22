@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Heart, Check } from 'lucide-react';
+import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Heart, Check, LockKeyhole } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { db } from '../lib/db';
@@ -331,8 +331,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
             <p>&copy; {new Date().getFullYear()} {siteName || 'Prime Health Consult'}. {t('footer.rights', 'All rights reserved')}</p>
-            <Link to="/admin/login" className="text-gray-500 hover:text-primary-400 transition-colors">
-              
+            <Link
+              to="/admin/login"
+              aria-label="Admin access"
+              title="Admin access"
+              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-gray-600 hover:text-primary-400 hover:bg-gray-800/70 transition-colors"
+            >
+              <LockKeyhole className="w-4 h-4" />
+              <span className="sr-only">Admin access</span>
             </Link>
           </div>
         </div>
