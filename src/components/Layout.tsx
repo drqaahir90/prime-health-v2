@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Heart, Check, LockKeyhole } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { db } from '../lib/db';
@@ -13,6 +13,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const { mode, setMode } = useTheme();
   const { lang, setLang, t, isRTL, languages } = useLanguage();
   const location = useLocation();
+  const navigate = useNavigate();
+  const adminLogoTapCount = useRef(0);
   const [langOpen, setLangOpen] = useState(false);
   const [themeOpen, setThemeOpen] = useState(false);
 
@@ -54,6 +56,15 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
   const currentThemeIcon = mode === 'light' ? <Sun className="w-5 h-5" /> : mode === 'dark' ? <Moon className="w-5 h-5" /> : <Monitor className="w-5 h-5" />;
 
+  // Admin access is intentionally hidden behind six consecutive taps on the footer brand mark.
+  const handleFooterLogoTap = () => {
+    adminLogoTapCount.current += 1;
+    if (adminLogoTapCount.current >= 6) {
+      adminLogoTapCount.current = 0;
+      navigate('/admin/login');
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top bar */}
@@ -93,9 +104,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <img src={settings.logo} alt={siteName || ''} className="h-9 w-auto" />
               ) : (
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 bg-primary-600 rounded-lg flex items-center justify-center">
-                    <Heart className="w-5 h-5 text-white" fill="white" />
-                  </div>
+                  <img src="/prime-health-app-icon.png" alt={siteName || 'Prime Health'} className="w-9 h-9 object-contain rounded-lg" />
                   <span className="text-lg font-bold text-gray-900 dark:text-white hidden sm:block">
                     {siteName || 'Prime Health Consult'}
                   </span>
@@ -269,9 +278,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-                  <Heart className="w-4 h-4 text-white" fill="white" />
-                </div>
+                <button
+                  type="button"
+                  onClick={handleFooterLogoTap}
+                  aria-label={siteName || 'Prime Health'}
+                  className="inline-flex items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
+                >
+                  <img src={settings?.logo || '/prime-health-app-icon.png'} alt="" className="w-8 h-8 object-contain rounded-lg" />
+                </button>
                 <span className="text-white font-bold">{siteName || 'Prime Health Consult'}</span>
               </div>
               {settings?.tagline && (
@@ -331,15 +345,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="border-t border-gray-800 mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
             <p>&copy; {new Date().getFullYear()} {siteName || 'Prime Health Consult'}. {t('footer.rights', 'All rights reserved')}</p>
-            <Link
-              to="/admin/login"
-              aria-label="Admin access"
-              title="Admin access"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full text-gray-600 hover:text-primary-400 hover:bg-gray-800/70 transition-colors"
-            >
-              <LockKeyhole className="w-4 h-4" />
-              <span className="sr-only">Admin access</span>
-            </Link>
           </div>
         </div>
       </footer>
