@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Prime Health Consultation | Dr. Qaahir",
+  "short_name": "Prime Health",
+  "description": "Prime Health Consultation by Dr. Qaahir — trusted online medical consultation and appointment services.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#0d9488",
+  "background_color": "#f8fafc",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
