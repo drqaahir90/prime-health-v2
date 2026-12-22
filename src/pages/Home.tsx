@@ -54,10 +54,10 @@ export default function Home() {
             <span className="text-4xl">🏥</span>
           </div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-            {lang === 'ar' ? 'برايم هيلث للاستشارات' : 'Prime Health Consult'}
+            {lang === 'ar' ? 'برايم هيلث للاستشارات الطبية' : 'Prime Health Consultation'}
           </h1>
           <p className="text-gray-500 dark:text-gray-400 mb-6">
-            {t('common.comingSoon', 'Coming Soon')}
+            {lang === 'ar' ? 'استشارات طبية موثوقة وخدمات حجز إلكترونية.' : lang === 'so' ? 'La-talin caafimaad oo lagu kalsoon yahay iyo adeeg ballan-qabasho onlayn ah.' : 'Trusted medical consultation and convenient online appointment services.'}
           </p>
           <Link to="/consultation" className="btn-primary">
             {t('nav.consultation', 'Book Consultation')}
