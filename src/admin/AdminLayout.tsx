@@ -145,7 +145,7 @@ export default function AdminLayout() {
             <Heart className="w-4 h-4 text-white" fill="white" />
           </div>
           <div>
-            <span className="font-bold text-gray-900 dark:text-white text-sm block">PHC Admin</span>
+            <span className="font-bold text-gray-900 dark:text-white text-sm block">Prime Health Admin</span>
             <span className="text-xs text-gray-500">{user?.email}</span>
           </div>
         </Link>
