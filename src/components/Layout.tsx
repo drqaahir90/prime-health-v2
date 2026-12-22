@@ -101,7 +101,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Logo */}
             <Link to="/" className="flex items-center gap-2 shrink-0">
               {settings?.logo ? (
-                <img src={settings.logo} alt={siteName || ''} className="h-9 w-auto" />
+                <img src={settings.logo} alt={siteName || ''} className="w-9 h-9 max-w-9 shrink-0 object-contain rounded-lg" />
               ) : (
                 <div className="flex items-center gap-2">
                   <img src="/prime-health-app-icon.png" alt={siteName || 'Prime Health'} className="w-9 h-9 object-contain rounded-lg" />
@@ -284,7 +284,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   aria-label={siteName || 'Prime Health'}
                   className="inline-flex items-center justify-center rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400"
                 >
-                  <img src={settings?.logo || '/prime-health-app-icon.png'} alt="" className="w-8 h-8 object-contain rounded-lg" />
+                  <img src={settings?.logo || '/prime-health-app-icon.png'} alt="" className="w-8 h-8 max-w-8 shrink-0 object-contain rounded-lg" />
                 </button>
                 <span className="text-white font-bold">{siteName || 'Prime Health Consult'}</span>
               </div>
