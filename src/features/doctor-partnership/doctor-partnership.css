@@ -1,0 +1,32 @@
+@theme {
+  --color-medblue: #0d9488;
+  --color-medblue-dark: #0f766e;
+  --color-turquoise: #14b8a6;
+  --color-turquoise-dark: #0f766e;
+  --color-navy: #134e4a;
+  --color-navy-light: #115e59;
+  --color-cream: #f0fdfa;
+}
+.doctor-partnership-content .card {
+  background: var(--color-white, #fff);
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
+}
+.doctor-partnership-content .sig-canvas {
+  touch-action: none;
+  background: #fff;
+  border-radius: .75rem;
+  border: 1.5px dashed #14b8a6;
+  cursor: crosshair;
+  width: 100%;
+  display: block;
+}
+.dark .doctor-partnership-content .card { background: #111827; border-color: #374151; }
+.dark .doctor-partnership-content .text-navy { color: #f3f4f6; }
+.dark .doctor-partnership-content .bg-white { background-color: #1f2937; }
+.dark .doctor-partnership-content .bg-cream { background-color: #1f2937; }
+.dark .doctor-partnership-content .text-slate-600,
+.dark .doctor-partnership-content .text-slate-700 { color: #d1d5db; }
+.dark .doctor-partnership-content .border-slate-200,
+.dark .doctor-partnership-content .border-slate-100 { border-color: #374151; }
