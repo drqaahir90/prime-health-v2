@@ -1,0 +1,157 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email is string
+        && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.role == 'admin';
+    }
+
+    function validChecklist(data) {
+      return data is map
+        && data.keys().hasAll([
+          'professionalPhoto', 'medicalDegree', 'medicalLicense',
+          'certificates', 'cv', 'idOrPassport'
+        ])
+        && data.keys().hasOnly([
+          'professionalPhoto', 'medicalDegree', 'medicalLicense',
+          'certificates', 'cv', 'idOrPassport'
+        ])
+        && data.professionalPhoto is bool
+        && data.medicalDegree is bool
+        && data.medicalLicense is bool
+        && data.certificates is bool
+        && data.cv is bool
+        && data.idOrPassport is bool;
+    }
+
+    match /applications/{applicationId} {
+      // Applicants may submit a new application, but cannot read or enumerate applications.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasAll([
+          'applicationId', 'fullName', 'professionalName', 'specialty',
+          'qualification', 'experience', 'country', 'phone', 'whatsapp',
+          'email', 'biography', 'languages', 'services', 'medicalLicense',
+          'medicalCouncil', 'signatureDataUrl', 'acceptedPolicies',
+          'acceptedAgreement', 'language', 'agreementAccepted',
+          'agreementLanguage', 'agreementAcceptedAt', 'doctorSignature',
+          'doctorSignatureType', 'agreementChecks', 'documentsReceived',
+          'documentsChecklist', 'status', 'submittedAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'applicationId', 'fullName', 'professionalName', 'specialty',
+          'qualification', 'experience', 'country', 'phone', 'whatsapp',
+          'email', 'biography', 'languages', 'services', 'medicalLicense',
+          'medicalCouncil', 'signatureDataUrl', 'acceptedPolicies',
+          'acceptedAgreement', 'language', 'agreementAccepted',
+          'agreementLanguage', 'agreementAcceptedAt', 'doctorSignature',
+          'doctorSignatureType', 'agreementChecks', 'documentsReceived',
+          'documentsChecklist', 'status', 'submittedAt'
+        ])
+        && request.resource.data.applicationId is string
+        && request.resource.data.applicationId.size() >= 8
+        && request.resource.data.applicationId.size() <= 80
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() > 0
+        && request.resource.data.fullName.size() <= 160
+        && request.resource.data.professionalName is string
+        && request.resource.data.professionalName.size() > 0
+        && request.resource.data.professionalName.size() <= 160
+        && request.resource.data.specialty is string
+        && request.resource.data.specialty.size() <= 120
+        && request.resource.data.qualification is string
+        && request.resource.data.qualification.size() <= 240
+        && request.resource.data.experience is string
+        && request.resource.data.experience.size() <= 4000
+        && request.resource.data.country is string
+        && request.resource.data.country.size() <= 120
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() <= 60
+        && request.resource.data.whatsapp is string
+        && request.resource.data.whatsapp.size() <= 60
+        && request.resource.data.email is string
+        && request.resource.data.email.size() <= 254
+        && request.resource.data.biography is string
+        && request.resource.data.biography.size() <= 8000
+        && request.resource.data.languages is list
+        && request.resource.data.languages.size() > 0
+        && request.resource.data.languages.size() <= 30
+        && request.resource.data.services is list
+        && request.resource.data.services.size() > 0
+        && request.resource.data.services.size() <= 40
+        && request.resource.data.medicalLicense is string
+        && request.resource.data.medicalLicense.size() <= 300
+        && request.resource.data.medicalCouncil is string
+        && request.resource.data.medicalCouncil.size() <= 300
+        && request.resource.data.signatureDataUrl is string
+        && request.resource.data.signatureDataUrl.size() <= 600000
+        && request.resource.data.acceptedPolicies == true
+        && request.resource.data.acceptedAgreement == true
+        && request.resource.data.language in ['en', 'ar', 'so']
+        && request.resource.data.agreementAccepted == true
+        && request.resource.data.agreementLanguage in ['en', 'ar', 'so']
+        && request.resource.data.agreementAcceptedAt is number
+        && request.resource.data.doctorSignature is string
+        && request.resource.data.doctorSignature.size() > 0
+        && request.resource.data.doctorSignature.size() <= 600000
+        && request.resource.data.doctorSignatureType in ['typed', 'drawn']
+        && request.resource.data.agreementChecks is map
+        && request.resource.data.agreementChecks.keys().hasAll([
+          'readUnderstood', 'agreePolicies', 'confirmAccurate'
+        ])
+        && request.resource.data.agreementChecks.keys().hasOnly([
+          'readUnderstood', 'agreePolicies', 'confirmAccurate'
+        ])
+        && request.resource.data.agreementChecks.readUnderstood == true
+        && request.resource.data.agreementChecks.agreePolicies == true
+        && request.resource.data.agreementChecks.confirmAccurate == true
+        && request.resource.data.documentsReceived == false
+        && validChecklist(request.resource.data.documentsChecklist)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.submittedAt is timestamp;
+
+      allow get, list: if isAdmin();
+
+      // Only the authenticated administrator can change review/document/publication fields.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'status', 'adminNote', 'approvedAt', 'approvedBy',
+          'profilePublished', 'websiteUrl', 'documentsReceived',
+          'documentsChecklist', 'documentsReceivedAt', 'documentsVerifiedBy'
+        ])
+        && request.resource.data.status in [
+          'pending', 'approved', 'rejected', 'needs_info'
+        ]
+        && (!('adminNote' in request.resource.data)
+          || (request.resource.data.adminNote is string
+            && request.resource.data.adminNote.size() <= 4000))
+        && (!('documentsChecklist' in request.resource.data)
+          || validChecklist(request.resource.data.documentsChecklist));
+
+      allow delete: if isAdmin();
+    }
+
+    match /admins/{adminId} {
+      // The signed-in user may read only their own admin document.
+      allow get: if signedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email == adminId;
+      allow list, create, update, delete: if false;
+    }
+
+    match /doctors/{doctorId} {
+      // Public doctor profiles only. Do not put private application/contact fields here.
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // No catch-all grant: every other collection is denied by default.
+  }
+}
