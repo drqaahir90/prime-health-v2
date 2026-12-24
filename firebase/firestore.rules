@@ -46,7 +46,7 @@ service cloud.firestore {
           'documentsChecklist', 'status', 'submittedAt'
         ])
         && request.resource.data.keys().hasOnly([
-          'applicationId', 'fullName', 'professionalName', 'specialty',
+          'applicationId', 'ownerUid', 'fullName', 'professionalName', 'specialty',
           'qualification', 'experience', 'country', 'phone', 'whatsapp',
           'email', 'biography', 'languages', 'services', 'medicalLicense',
           'medicalCouncil', 'signatureDataUrl', 'acceptedPolicies',
