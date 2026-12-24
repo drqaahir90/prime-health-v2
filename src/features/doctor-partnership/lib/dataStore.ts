@@ -114,7 +114,7 @@ export async function signInPartnershipAdmin(email: string, password: string) {
   const credential = await signInWithEmailAndPassword(partnershipAdminAuth, email.trim(), password);
   const admin = await getDoc(doc(partnershipDb, 'admins', credential.user.email || email.trim()));
   if (!admin.exists() || admin.data().role !== 'admin') {
-    await signOut(partnershipAuth);
+    await signOut(partnershipAdminAuth);
     throw new Error('This account is not authorized as a portal administrator.');
   }
   return { email: credential.user.email || email.trim(), uid: credential.user.uid };
