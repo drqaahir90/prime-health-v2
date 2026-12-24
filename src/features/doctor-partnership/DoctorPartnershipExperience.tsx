@@ -4,7 +4,7 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { I18nContext, translations, type Lang } from './lib/i18n';
 import { Agreement, type AgreementResult } from './pages/Agreement';
 import { Apply } from './pages/Apply';
-import type { DoctorApplication } from './lib/dataStore';
+import { getApplicationByApplicationId, getAdminApplications, reviewApplication, signInPartnershipAdmin, signOutPartnershipAdmin, type DoctorApplication } from './lib/dataStore';
 import './doctor-partnership.css';
 
 type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status' | 'admin';
@@ -20,7 +20,7 @@ export default function DoctorPartnershipExperience() {
   const t = translations[lang] || translations.en;
   const [stage, setStage] = useState<Stage>('home');
   const [agreement, setAgreement] = useState<AgreementResult | null>(null);
-  const [draft, setDraft] = useState<DoctorApplication | null>(null);
+  const [draft, setDraft] = useState<DoctorApplication | null>(null);\n  const [lookupId, setLookupId] = useState('');\n  const [lookupResult, setLookupResult] = useState<DoctorApplication | null>(null);\n  const [lookupError, setLookupError] = useState('');\n  const [adminEmail, setAdminEmail] = useState('');\n  const [adminPassword, setAdminPassword] = useState('');\n  const [adminUser, setAdminUser] = useState('');\n  const [adminApps, setAdminApps] = useState<DoctorApplication[]>([]);\n  const [adminError, setAdminError] = useState('');\n  const [adminBusy, setAdminBusy] = useState(false);
   const w = words[lang] || words.en;
   const value = { lang, setLang: (next: Lang) => host.setLang(next), t: (key: string) => t[key] || translations.en[key] || key, dir: host.dir };
   const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50';
@@ -48,9 +48,29 @@ export default function DoctorPartnershipExperience() {
 
         {stage === 'preview' && draft && <section className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30 sm:p-9"><ShieldCheck className="h-9 w-9 text-amber-700 dark:text-amber-400"/><h2 className="mt-4 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{w.previewTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.previewText}</p><div className="mt-5 rounded-xl border border-amber-300/70 bg-white/70 p-4 dark:bg-black/20"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">{w.ref}</div><div className="mt-1 break-all font-mono text-lg font-bold text-gray-900 dark:text-white">{draft.applicationId}</div><p className="mt-2 text-sm text-amber-900 dark:text-amber-100/80">{draft.professionalName} · {draft.specialty}</p></div><div className="mt-6 flex flex-wrap gap-3"><button className={button} onClick={()=>{setDraft(null);setAgreement(null);setStage('home')}}>{w.restart}</button><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button></div></section>}
 
-        {stage === 'status' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.statusTitle}</h2><p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">{w.statusText}</p><button className={secondary+' mt-5'} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button></section>}
+        {stage === 'status' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.statusTitle}</h2>
+          <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">أدخل الرقم المرجعي من نفس الجهاز والمتصفح الذي أرسلت منه الطلب. حماية الخصوصية تمنع عرض الطلب من جلسة أخرى.</p>
+          <form className="mt-5 flex flex-col gap-3 sm:flex-row" onSubmit={async e=>{e.preventDefault();setLookupError('');setLookupResult(null);try{const result=await getApplicationByApplicationId(lookupId.trim());if(!result) setLookupError('لم يتم العثور على طلب مرتبط بهذه الجلسة.');else setLookupResult(result);}catch(err){setLookupError(err instanceof Error?err.message:'تعذر جلب حالة الطلب.');}}}>
+            <input value={lookupId} onChange={e=>setLookupId(e.target.value)} required placeholder="PHC-…" className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-transparent px-4 py-3 text-gray-900 dark:border-gray-700 dark:text-white"/>
+            <button className={button} type="submit">تحقق من الحالة</button>
+          </form>
+          {lookupError && <p className="mt-3 text-sm text-red-600">{lookupError}</p>}
+          {lookupResult && <div className="mt-5 rounded-xl border border-gray-200 p-4 dark:border-gray-700"><div className="font-bold text-gray-900 dark:text-white">{lookupResult.professionalName} · {lookupResult.specialty}</div><div className="mt-2 text-sm text-gray-600 dark:text-gray-300">رقم الطلب: {lookupResult.applicationId}</div><div className="mt-2 font-semibold">الحالة: {({pending:'قيد المراجعة',approved:'تمت الموافقة',rejected:'مرفوض',needs_info:'يتطلب معلومات إضافية'} as Record<string,string>)[lookupResult.status] || lookupResult.status}</div>{lookupResult.adminNote && <p className="mt-2 text-sm">{lookupResult.adminNote}</p>}</div>}
+          <button className={secondary+' mt-5'} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button>
+        </section>}
 
-        {stage === 'admin' && <section className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30"><ShieldCheck className="h-8 w-8 text-amber-700 dark:text-amber-400"/><h2 className="mt-3 text-xl font-bold text-amber-950 dark:text-amber-100">{w.adminTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.adminText}</p><button className={secondary+' mt-5'} onClick={()=>setStage('home')}>{w.home}</button></section>}
+        {stage === 'admin' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white">مراجعة طلبات الشراكة — دخول المدير</h2>
+          {!adminUser ? <form className="mt-5 grid gap-3" onSubmit={async e=>{e.preventDefault();setAdminBusy(true);setAdminError('');try{const u=await signInPartnershipAdmin(adminEmail,adminPassword);setAdminUser(u.email);setAdminApps(await getAdminApplications());setAdminPassword('');}catch(err){setAdminError(err instanceof Error?err.message:'فشل تسجيل الدخول.');}finally{setAdminBusy(false);}}}>
+            <input type="email" autoComplete="username" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="البريد الإلكتروني للمدير" className="rounded-xl border border-gray-300 bg-transparent px-4 py-3 dark:border-gray-700"/>
+            <input type="password" autoComplete="current-password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="كلمة المرور" className="rounded-xl border border-gray-300 bg-transparent px-4 py-3 dark:border-gray-700"/>
+            <button className={button} disabled={adminBusy} type="submit">{adminBusy?'جارٍ التحقق…':'تسجيل الدخول الآمن'}</button>
+          </form> : <div className="mt-4 flex items-center justify-between gap-3"><span className="text-sm text-gray-600 dark:text-gray-300">{adminUser}</span><button className={secondary} onClick={async()=>{await signOutPartnershipAdmin();setAdminUser('');setAdminApps([]);}}>تسجيل الخروج</button></div>}
+          {adminError && <p className="mt-3 text-sm text-red-600">{adminError}</p>}
+          {adminUser && <div className="mt-6 space-y-3">{adminApps.length===0?<p className="text-sm text-gray-500">لا توجد طلبات حالياً.</p>:adminApps.map(app=><article key={app.applicationId} className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"><div className="flex flex-wrap items-start justify-between gap-2"><div><div className="font-bold">{app.professionalName} — {app.specialty}</div><div className="mt-1 text-xs text-gray-500">{app.applicationId} · {app.email}</div><div className="mt-1 text-sm">الحالة: {app.status}</div></div><div className="flex flex-wrap gap-2">{(['approved','needs_info','rejected'] as const).map(status=><button key={status} className={secondary+' text-xs'} onClick={async()=>{const note=status==='needs_info'||status==='rejected'?window.prompt('ملاحظة للمتقدم (اختياري):')||'':'';try{await reviewApplication(app,status,adminUser,note);setAdminApps(await getAdminApplications());}catch(err){setAdminError(err instanceof Error?err.message:'تعذر تحديث الطلب.');}}}>{status==='approved'?'موافقة':status==='needs_info'?'طلب معلومات':'رفض'}</button>)}</div></div><div className="mt-3 grid gap-1 text-sm text-gray-600 dark:text-gray-300"><span>{app.fullName} · {app.country}</span><span>{app.phone} · {app.whatsapp}</span><span>{app.email}</span><p className="whitespace-pre-wrap">{app.biography}</p></div></article>)}</div>}
+          <button className={secondary+' mt-5'} onClick={()=>setStage('home')}>{w.home}</button>
+        </section>}
       </div>
     </main>
   </I18nContext.Provider>;
