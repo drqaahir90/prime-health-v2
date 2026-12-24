@@ -36,7 +36,7 @@ service cloud.firestore {
       // Applicants may submit a new application, but cannot read or enumerate applications.
       allow create: if signedIn()
         && request.resource.data.keys().hasAll([
-          'applicationId', 'fullName', 'professionalName', 'specialty',
+          'applicationId', 'ownerUid', 'fullName', 'professionalName', 'specialty',
           'qualification', 'experience', 'country', 'phone', 'whatsapp',
           'email', 'biography', 'languages', 'services', 'medicalLicense',
           'medicalCouncil', 'signatureDataUrl', 'acceptedPolicies',
