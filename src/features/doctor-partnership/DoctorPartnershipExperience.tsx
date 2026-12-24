@@ -5,6 +5,7 @@ import { I18nContext, translations, type Lang } from './lib/i18n';
 import { Agreement, type AgreementResult } from './pages/Agreement';
 import { Apply } from './pages/Apply';
 import type { DoctorApplication } from './lib/dataStore';
+import './doctor-partnership.css';
 
 type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status' | 'admin';
 const words = {
@@ -41,9 +42,9 @@ export default function DoctorPartnershipExperience() {
           <div className="mt-4 flex flex-wrap gap-3"><button className="text-sm font-semibold text-teal-700 underline dark:text-teal-400" onClick={()=>setStage('admin')}>{w.admin}</button></div>
         </>}
 
-        {stage === 'agreement' && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button><span className="text-xs text-gray-500">1 / 2</span></div><Agreement onContinue={(result)=>{setAgreement(result);setStage('apply');window.scrollTo({top:0,behavior:'smooth'});}}/></section>}
+        {stage === 'agreement' && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button><span className="text-xs text-gray-500">1 / 2</span></div><div className="doctor-partnership-content"><Agreement onContinue={(result)=>{setAgreement(result);setStage('apply');window.scrollTo({top:0,behavior:'smooth'});}}/></div></section>}
 
-        {stage === 'apply' && agreement && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('agreement')}><ArrowLeft className="h-4 w-4"/>{w.agreement}</button><span className="text-xs text-gray-500">2 / 2</span></div><Apply agreement={agreement} onBackToAgreement={()=>setStage('agreement')} onSuccess={(app)=>{setDraft(app);setStage('preview');window.scrollTo({top:0,behavior:'smooth'});}}/></section>}
+        {stage === 'apply' && agreement && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('agreement')}><ArrowLeft className="h-4 w-4"/>{w.agreement}</button><span className="text-xs text-gray-500">2 / 2</span></div><div className="doctor-partnership-content"><Apply agreement={agreement} onBackToAgreement={()=>setStage('agreement')} onSuccess={(app)=>{setDraft(app);setStage('preview');window.scrollTo({top:0,behavior:'smooth'});}}/></div></section>}
 
         {stage === 'preview' && draft && <section className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30 sm:p-9"><ShieldCheck className="h-9 w-9 text-amber-700 dark:text-amber-400"/><h2 className="mt-4 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{w.previewTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.previewText}</p><div className="mt-5 rounded-xl border border-amber-300/70 bg-white/70 p-4 dark:bg-black/20"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">{w.ref}</div><div className="mt-1 break-all font-mono text-lg font-bold text-gray-900 dark:text-white">{draft.applicationId}</div><p className="mt-2 text-sm text-amber-900 dark:text-amber-100/80">{draft.professionalName} · {draft.specialty}</p></div><div className="mt-6 flex flex-wrap gap-3"><button className={button} onClick={()=>{setDraft(null);setAgreement(null);setStage('home')}}>{w.restart}</button><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button></div></section>}
 
