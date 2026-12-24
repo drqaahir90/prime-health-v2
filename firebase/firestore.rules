@@ -55,6 +55,8 @@ service cloud.firestore {
           'doctorSignatureType', 'agreementChecks', 'documentsReceived',
           'documentsChecklist', 'status', 'submittedAt'
         ])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.applicationId == applicationId
         && request.resource.data.applicationId is string
         && request.resource.data.applicationId.size() >= 8
         && request.resource.data.applicationId.size() <= 80
@@ -117,7 +119,8 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.submittedAt is timestamp;
 
-      allow get, list: if isAdmin();
+      allow get: if isAdmin() || (signedIn() && resource.data.ownerUid == request.auth.uid);
+      allow list: if isAdmin();
 
       // Only the authenticated administrator can change review/document/publication fields.
       allow update: if isAdmin()
