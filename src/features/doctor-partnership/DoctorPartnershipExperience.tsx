@@ -20,7 +20,16 @@ export default function DoctorPartnershipExperience() {
   const t = translations[lang] || translations.en;
   const [stage, setStage] = useState<Stage>('home');
   const [agreement, setAgreement] = useState<AgreementResult | null>(null);
-  const [draft, setDraft] = useState<DoctorApplication | null>(null);\n  const [lookupId, setLookupId] = useState('');\n  const [lookupResult, setLookupResult] = useState<DoctorApplication | null>(null);\n  const [lookupError, setLookupError] = useState('');\n  const [adminEmail, setAdminEmail] = useState('');\n  const [adminPassword, setAdminPassword] = useState('');\n  const [adminUser, setAdminUser] = useState('');\n  const [adminApps, setAdminApps] = useState<DoctorApplication[]>([]);\n  const [adminError, setAdminError] = useState('');\n  const [adminBusy, setAdminBusy] = useState(false);
+  const [draft, setDraft] = useState<DoctorApplication | null>(null);
+  const [lookupId, setLookupId] = useState('');
+  const [lookupResult, setLookupResult] = useState<DoctorApplication | null>(null);
+  const [lookupError, setLookupError] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminUser, setAdminUser] = useState('');
+  const [adminApps, setAdminApps] = useState<DoctorApplication[]>([]);
+  const [adminError, setAdminError] = useState('');
+  const [adminBusy, setAdminBusy] = useState(false);
   const w = words[lang] || words.en;
   const value = { lang, setLang: (next: Lang) => host.setLang(next), t: (key: string) => t[key] || translations.en[key] || key, dir: host.dir };
   const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50';
