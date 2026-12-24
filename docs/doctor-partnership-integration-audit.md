@@ -118,3 +118,14 @@ The earlier run failed on an incorrect relative import; the import was corrected
 6. Run end-to-end tests for Arabic RTL, English, Somali, dark mode, agreement gating, both signature modes, all form validations, and protected admin actions.
 
 No PR has been opened, main has not been changed, and no production deployment has been made.
+
+
+## Backend configuration review — 2026-12-24
+
+A further repository-level check confirmed:
+- The host app is configured for its own Firebase project.
+- The original portal is configured for a different Firebase project.
+- Neither repository tree contains a tracked `firestore.rules`, `storage.rules`, or equivalent deployable rules file.
+- The repository contents therefore do not establish which deployed rules are currently active or whether anonymous submission, status lookup, document access, and admin review are safely constrained.
+
+This reinforces the backend hold: do not point the portal at the host database, do not silently reuse or migrate the source backend, and do not enable submission/review until the data owner explicitly selects the destination and the live Firestore/Storage rules are inspected and tested. The UI-only integration and passing build remain valid; this is a separate production-readiness requirement.
