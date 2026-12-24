@@ -6,7 +6,7 @@ import {
   onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword,
   signOut, type User
 } from 'firebase/auth';
-import { partnershipAuth, partnershipDb, partnershipAuthReady } from './firebase';
+import { partnershipAuth, partnershipAdminAuth, partnershipDb, partnershipAuthReady, partnershipAdminAuthReady } from './firebase';
 
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
 
@@ -110,8 +110,8 @@ export async function getApplicationByApplicationId(applicationId: string): Prom
 }
 
 export async function signInPartnershipAdmin(email: string, password: string) {
-  await partnershipAuthReady;
-  const credential = await signInWithEmailAndPassword(partnershipAuth, email.trim(), password);
+  await partnershipAdminAuthReady;
+  const credential = await signInWithEmailAndPassword(partnershipAdminAuth, email.trim(), password);
   const admin = await getDoc(doc(partnershipDb, 'admins', credential.user.email || email.trim()));
   if (!admin.exists() || admin.data().role !== 'admin') {
     await signOut(partnershipAuth);
@@ -121,7 +121,7 @@ export async function signInPartnershipAdmin(email: string, password: string) {
 }
 
 export async function getAdminApplications(): Promise<DoctorApplication[]> {
-  const user = partnershipAuth.currentUser;
+  const user = partnershipAdminAuth.currentUser;
   if (!user?.email) throw new Error('Administrator sign-in required.');
   const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
@@ -135,7 +135,7 @@ export async function getAdminApplications(): Promise<DoctorApplication[]> {
 export async function reviewApplication(
   app: DoctorApplication, status: ApplicationStatus, adminEmail: string, note = ''
 ) {
-  const user = partnershipAuth.currentUser;
+  const user = partnershipAdminAuth.currentUser;
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
   const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
@@ -164,7 +164,7 @@ export async function reviewApplication(
   await updateDoc(doc(partnershipDb, 'applications', app.applicationId), changes);
 }
 
-export async function signOutPartnershipAdmin() { await signOut(partnershipAuth); }
+export async function signOutPartnershipAdmin() { await signOut(partnershipAdminAuth); }
 export function currentPartnershipUser() { return partnershipAuth.currentUser; }
 export function observePartnershipAuth(callback: (user: User | null) => void) {
   return onAuthStateChanged(partnershipAuth, callback);
