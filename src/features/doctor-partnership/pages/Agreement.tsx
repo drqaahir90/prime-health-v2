@@ -94,7 +94,7 @@ export function Agreement({ onContinue }: Props) {
   }
 
   return (
-    <main className="max-w-3xl mx-auto px-4 py-8 md:py-12">
+    <section className="max-w-3xl mx-auto px-4 py-8 md:py-12">
       {/* Step indicator: Step 1 of 2 */}
       <ol className="flex items-center justify-center gap-3 mb-6 text-xs font-semibold">
         <li className="flex items-center gap-2">
@@ -302,7 +302,7 @@ export function Agreement({ onContinue }: Props) {
           🔒 {t("privacyNote")}
         </p>
       </div>
-    </main>
+    </section>
   );
 }
 
