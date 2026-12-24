@@ -181,7 +181,7 @@ onSuccess(app);
   }
 
   return (
-    <main className="max-w-3xl mx-auto px-4 py-8 md:py-12">
+    <section className="max-w-3xl mx-auto px-4 py-8 md:py-12">
       {/* Two-step macro indicator */}
       <ol className="flex items-center justify-center gap-3 mb-6 text-xs font-semibold">
         <li className="flex items-center gap-2 opacity-80">
@@ -425,7 +425,7 @@ onSuccess(app);
           )}
         </div>
       </div>
-    </main>
+    </section>
   );
 }
 
