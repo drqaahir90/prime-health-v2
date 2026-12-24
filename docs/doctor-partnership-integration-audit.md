@@ -83,3 +83,38 @@ A first host-native entry point has now been committed on the integration branch
 This is an initial route/navigation milestone only. It is not the completed portal port: the source agreement, scroll gate, typed/drawn signature, multi-step application, confirmation, status lookup, and review workflow have not yet been migrated. No backend reads/writes or admin review actions are enabled.
 
 Verification limitation: the branch's latest commit has no associated GitHub Actions workflow run, and the repository's available package scripts previously inspected expose build/preview but no test script. A local Vite build has not been run through the connected GitHub interface. Therefore the code is committed but not yet build-verified; no PR or deployment has been performed.
+
+
+## UI port milestone — verified 2026-12-24
+
+The first usable host-integrated application journey has now been ported from the source portal:
+- The original three-language translation dictionary and agreement text are included in the feature's isolated i18n module.
+- The original agreement component is ported, including language selection, scroll-to-end gate, three mandatory acknowledgements, typed signature, and drawn signature using the ported canvas SignaturePad.
+- The original three-step doctor application form and validation are ported, together with the TagInput component for language/service selections.
+- The host's language provider supplies the selected language and direction; the host owns the shell, theme, and navigation.
+- The feature uses the host Prime Health app icon and teal theme tokens. Its CSS is scoped to the feature and includes dark-mode adjustments.
+- The standalone hash router, navbar, footer, portal Firebase configuration, portal Firestore adapter, demo admin credentials, and data subscriptions were not copied.
+- The feature's data adapter is intentionally memory-only. Completing the form produces a session-only preview/reference and explicitly states that it was not submitted, uploaded, or stored. The reference is not a real application tracking number.
+- Status lookup and administrative review are clearly marked unavailable. No application records are queried, no document approvals are executed, and no doctor profiles are published.
+- The original source repository remains untouched.
+
+### Build verification
+
+A branch-specific GitHub Actions workflow was added at `.github/workflows/doctor-partnership-build.yml`. The latest run completed successfully:
+- Workflow run: https://github.com/drqaahir90/prime-health-v2/actions/runs/51544846929
+- Head commit tested: `d20821ef7e262873fb4dcf889fc9440a88ca6bed`
+- `npm ci`: passed
+- `npm run build`: passed
+
+The earlier run failed on an incorrect relative import; the import was corrected and the subsequent build passed. The latest semantic-section adjustment was included in the successful run.
+
+### Remaining blockers before production functionality
+
+1. Define and approve the application data destination; do not assume the source portal's Firebase project or the host's existing Firestore collection is suitable.
+2. Verify deployed Firestore rules and least-privilege access for anonymous applicants, authenticated users, and administrators.
+3. Replace the host's current client-side plaintext-password/localStorage admin mechanism with Firebase Authentication and server-verifiable admin authorization before any review queue or decision action is enabled.
+4. Implement secure submission, receipt/reference generation, status lookup, protected document handling, audit trail, document verification, approval/rejection/needs-info actions, and doctor profile publishing against the approved backend.
+5. Port and test the complete administration/approved-profile presentation after the protected backend is ready.
+6. Run end-to-end tests for Arabic RTL, English, Somali, dark mode, agreement gating, both signature modes, all form validations, and protected admin actions.
+
+No PR has been opened, main has not been changed, and no production deployment has been made.
