@@ -1,9 +1,19 @@
-import type { AgreementResult } from '../pages/Agreement';
+import {
+  collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp,
+  setDoc, updateDoc, Timestamp
+} from 'firebase/firestore';
+import {
+  onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword,
+  signOut, type User
+} from 'firebase/auth';
+import { partnershipAuth, partnershipDb } from './firebase';
 
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
+
 export interface DoctorApplication {
   id?: string;
   applicationId: string;
+  ownerUid?: string;
   fullName: string;
   professionalName: string;
   specialty: string;
@@ -22,6 +32,7 @@ export interface DoctorApplication {
   acceptedPolicies: boolean;
   acceptedAgreement: boolean;
   status: ApplicationStatus;
+  adminNote?: string;
   submittedAt: number;
   language: string;
   agreementAccepted: boolean;
@@ -29,27 +40,130 @@ export interface DoctorApplication {
   agreementAcceptedAt: number;
   doctorSignature: string;
   doctorSignatureType: 'typed' | 'drawn';
-  agreementChecks: AgreementResult['agreementChecks'];
+  agreementChecks: { readUnderstood: boolean; agreePolicies: boolean; confirmAccurate: boolean };
   documentsReceived: boolean;
   documentsChecklist: {
     professionalPhoto: boolean; medicalDegree: boolean; medicalLicense: boolean;
     certificates: boolean; cv: boolean; idOrPassport: boolean;
   };
+  documentsReceivedAt?: number;
+  documentsVerifiedBy?: string;
+  approvedAt?: number;
+  approvedBy?: string;
+  profilePublished?: boolean;
+  websiteUrl?: string;
 }
 
-/** Creates a reference for the in-memory demonstration only; it is not persisted. */
-export function generateApplicationId() {
-  const stamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `PHC-${stamp}-${random}`;
+export interface DoctorProfile {
+  applicationId: string; fullName: string; professionalName: string;
+  specialty: string; qualification: string; experience: string; country: string;
+  biography: string; languages: string[]; services: string[];
+  approvedAt: number; approvedBy?: string; visible: boolean;
 }
 
-/**
- * Deliberately memory-only adapter. Do not connect Firestore/localStorage here
- * until the destination, rules, authentication and authorization are verified.
- */
+function makeId() {
+  const token = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID().replace(/-/g, '').slice(0, 20).toUpperCase()
+    : Math.random().toString(36).slice(2, 14).toUpperCase() + Date.now().toString(36).toUpperCase();
+  return `PHC-${token}`;
+}
+
+export function generateApplicationId() { return makeId(); }
+
+async function ensureApplicant(): Promise<User> {
+  if (partnershipAuth.currentUser) return partnershipAuth.currentUser;
+  const credential = await signInAnonymously(partnershipAuth);
+  return credential.user;
+}
+
+function toMillis(value: unknown): number {
+  if (value instanceof Timestamp) return value.toMillis();
+  return typeof value === 'number' ? value : 0;
+}
+
 export async function submitApplication(
-  data: Omit<DoctorApplication, 'id' | 'submittedAt' | 'status'>
+  data: Omit<DoctorApplication, 'id' | 'submittedAt' | 'status' | 'ownerUid'>
 ): Promise<DoctorApplication> {
-  return { ...data, id: data.applicationId, submittedAt: Date.now(), status: 'pending' };
+  const user = await ensureApplicant();
+  const record: DoctorApplication = {
+    ...data,
+    ownerUid: user.uid,
+    status: 'pending',
+    submittedAt: Date.now(),
+  };
+  // Deterministic ID makes private status lookup possible without listing records.
+  await setDoc(doc(partnershipDb, 'applications', record.applicationId), {
+    ...record,
+    submittedAt: serverTimestamp(),
+  });
+  return { ...record, id: record.applicationId };
+}
+
+export async function getApplicationByApplicationId(applicationId: string): Promise<DoctorApplication | null> {
+  const user = await ensureApplicant();
+  const snap = await getDoc(doc(partnershipDb, 'applications', applicationId));
+  if (!snap.exists()) return null;
+  const data = snap.data() as DoctorApplication;
+  if (data.ownerUid !== user.uid) throw new Error('This application belongs to a different sign-in session.');
+  return { ...data, id: snap.id, submittedAt: toMillis(data.submittedAt) };
+}
+
+export async function signInPartnershipAdmin(email: string, password: string) {
+  const credential = await signInWithEmailAndPassword(partnershipAuth, email.trim(), password);
+  const admin = await getDoc(doc(partnershipDb, 'admins', credential.user.email || email.trim()));
+  if (!admin.exists() || admin.data().role !== 'admin') {
+    await signOut(partnershipAuth);
+    throw new Error('This account is not authorized as a portal administrator.');
+  }
+  return { email: credential.user.email || email.trim(), uid: credential.user.uid };
+}
+
+export async function getAdminApplications(): Promise<DoctorApplication[]> {
+  const user = partnershipAuth.currentUser;
+  if (!user?.email) throw new Error('Administrator sign-in required.');
+  const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
+  if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  const result = await getDocs(query(collection(partnershipDb, 'applications'), orderBy('submittedAt', 'desc')));
+  return result.docs.map(s => {
+    const data = s.data() as DoctorApplication;
+    return { ...data, id: s.id, submittedAt: toMillis(data.submittedAt) };
+  });
+}
+
+export async function reviewApplication(
+  app: DoctorApplication, status: ApplicationStatus, adminEmail: string, note = ''
+) {
+  const user = partnershipAuth.currentUser;
+  if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
+  const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
+  if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  const changes: Record<string, unknown> = { status, adminNote: note };
+  if (status === 'approved') {
+    changes.approvedAt = serverTimestamp();
+    changes.approvedBy = adminEmail;
+    changes.profilePublished = true;
+    changes.websiteUrl = 'https://prime-health-consultion.pages.dev/';
+    await setDoc(doc(partnershipDb, 'doctors', app.applicationId), {
+      applicationId: app.applicationId,
+      fullName: app.fullName,
+      professionalName: app.professionalName,
+      specialty: app.specialty,
+      qualification: app.qualification,
+      experience: app.experience,
+      country: app.country,
+      biography: app.biography,
+      languages: app.languages,
+      services: app.services,
+      approvedAt: serverTimestamp(),
+      approvedBy: adminEmail,
+      visible: true,
+    });
+  }
+  await updateDoc(doc(partnershipDb, 'applications', app.applicationId), changes);
+}
+
+export async function signOutPartnershipAdmin() { await signOut(partnershipAuth); }
+export function currentPartnershipUser() { return partnershipAuth.currentUser; }
+export function observePartnershipAuth(callback: (user: User | null) => void) {
+  return onAuthStateChanged(partnershipAuth, callback);
 }
