@@ -15,8 +15,11 @@ const config = {
 };
 
 const app = getApps().find(item => item.name === APP_NAME) || initializeApp(config, APP_NAME);
-export const partnershipAuth = getAuth(app);\nconst adminApp = getApps().find(item => item.name === 'doctor-partnership-admin') || initializeApp(config, 'doctor-partnership-admin');\nexport const partnershipAdminAuth = getAuth(adminApp);
+export const partnershipAuth = getAuth(app);
+const adminApp = getApps().find(item => item.name === 'doctor-partnership-admin') || initializeApp(config, 'doctor-partnership-admin');
+export const partnershipAdminAuth = getAuth(adminApp);
 export const partnershipDb = getFirestore(app);
 
 // Keep anonymous applicant identity available for same-device status tracking.
-export const partnershipAuthReady = setPersistence(partnershipAuth, browserLocalPersistence);\nexport const partnershipAdminAuthReady = setPersistence(partnershipAdminAuth, browserLocalPersistence);
+export const partnershipAuthReady = setPersistence(partnershipAuth, browserLocalPersistence);
+export const partnershipAdminAuthReady = setPersistence(partnershipAdminAuth, browserLocalPersistence);
