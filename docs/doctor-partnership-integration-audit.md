@@ -70,3 +70,16 @@ This is a source-code finding, not a live penetration test. Deployed rules and a
 ## Current status
 
 The integration branch and this audit exist. The two repositories have been inspected, but the portal UI has not yet been ported, backend data has not been moved, no rules have been changed, no PR has been opened, and nothing has been deployed. The next coding milestone is the isolated UI port; data access remains deliberately disabled from any unverified destination until its security boundary is confirmed.
+
+
+## Implementation progress — 2026-12-24
+
+A first host-native entry point has now been committed on the integration branch:
+- Added `src/features/doctor-partnership/DoctorPartnershipPage.tsx` with English, Arabic, and Somali content, Arabic RTL via the host language provider, the host app icon, responsive host-compatible styling, and a transparent notice that submission/status/admin functions are not yet active.
+- Registered the page at `/doctor-partnership` inside the existing React Router and wrapped it in the existing host `Layout`.
+- Added a Doctor Partnership navigation item with a Lucide `Handshake` icon; it appears in the existing desktop and mobile navigation generated from the shared nav list.
+- The source portal repository remains unchanged.
+
+This is an initial route/navigation milestone only. It is not the completed portal port: the source agreement, scroll gate, typed/drawn signature, multi-step application, confirmation, status lookup, and review workflow have not yet been migrated. No backend reads/writes or admin review actions are enabled.
+
+Verification limitation: the branch's latest commit has no associated GitHub Actions workflow run, and the repository's available package scripts previously inspected expose build/preview but no test script. A local Vite build has not been run through the connected GitHub interface. Therefore the code is committed but not yet build-verified; no PR or deployment has been performed.
