@@ -1,0 +1,56 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, ClipboardCheck, FileText, Handshake, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../../../contexts/LanguageContext';
+import { I18nContext, translations, type Lang } from './lib/i18n';
+import { Agreement, type AgreementResult } from './pages/Agreement';
+import { Apply } from './pages/Apply';
+import type { DoctorApplication } from './lib/dataStore';
+
+type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status' | 'admin';
+const words = {
+  en: { title:'Doctor Partnership Portal', subtitle:'Join the Prime Health Consultation professional network.', start:'Start partnership application', track:'Track an existing application', agreement:'Partnership agreement', application:'Doctor application', status:'Application tracking', admin:'Application review', flow:'Application journey', steps:['Read the partnership agreement','Complete your professional profile','Review your details before secure submission'], previewTitle:'Application prepared — not submitted', previewText:'Your information is currently held only in this page session. It has not been uploaded, stored, or sent to Prime Health Consultation. Secure submission will be enabled after the application database and access controls are verified.', ref:'Temporary reference (session only)', home:'Back to portal', statusTitle:'Application status lookup', statusText:'Live status lookup is not active yet because the secure application service has not been connected. No application records are queried from this page.', adminTitle:'Administrative review is protected', adminText:'The review queue, document verification, approval/rejection, requests for additional information, and doctor publishing remain disabled until server-verified administrator authorization is implemented.', restart:'Start another application' },
+  ar: { title:'بوابة شراكة الأطباء', subtitle:'انضم إلى الشبكة المهنية لبرايم هيلث للاستشارات.', start:'ابدأ طلب الشراكة', track:'متابعة طلب سابق', agreement:'اتفاقية الشراكة', application:'طلب الطبيب', status:'متابعة الطلب', admin:'مراجعة الطلبات', flow:'مراحل تقديم الطلب', steps:['قراءة اتفاقية الشراكة','إكمال الملف المهني','مراجعة البيانات قبل الإرسال الآمن'], previewTitle:'تم تجهيز الطلب — لم يُرسل', previewText:'تظل بياناتك حالياً داخل جلسة هذه الصفحة فقط. لم يتم رفعها أو تخزينها أو إرسالها إلى برايم هيلث للاستشارات. سيتم تفعيل الإرسال الآمن بعد التحقق من قاعدة بيانات الطلبات وضوابط الوصول.', ref:'رقم مرجعي مؤقت (للجلسة الحالية فقط)', home:'العودة إلى البوابة', statusTitle:'الاستعلام عن حالة الطلب', statusText:'الاستعلام المباشر عن الحالة غير مفعل بعد لعدم ربط خدمة الطلبات الآمنة. لا يتم الاستعلام عن أي سجلات من هذه الصفحة.', adminTitle:'المراجعة الإدارية محمية', adminText:'قائمة المراجعة والتحقق من المستندات والموافقة أو الرفض وطلب معلومات إضافية ونشر ملفات الأطباء تظل معطلة حتى تنفيذ صلاحيات إدارية موثوقة يمكن التحقق منها خادمياً.', restart:'بدء طلب آخر' },
+  so: { title:'Bogga Iskaashiga Dhakhaatiirta', subtitle:'Ku soo biir shabakadda xirfadeed ee Prime Health Consultation.', start:'Bilow codsiga iskaashiga', track:'La soco codsi hore', agreement:'Heshiiska iskaashiga', application:'Codsiga dhakhtarka', status:'La socodka codsiga', admin:'Dib u eegista codsiyada', flow:'Habka codsiga', steps:['Akhri heshiiska iskaashiga','Buuxi xogtaada xirfadeed','Hubi xogta ka hor gudbinta ammaan ah'], previewTitle:'Codsiga waa la diyaariyey — lama gudbin', previewText:'Xogtaadu waxay ku jirtaa oo keliya fadhiga boggan. Lama gelin server, lama kaydin, loomana dirin Prime Health Consultation. Gudbinta ammaan ah waa la hawlgelin doonaa marka la xaqiijiyo kaydka codsiyada iyo oggolaanshaha.', ref:'Lambar ku-meel-gaar ah (fadhigan oo keliya)', home:'Ku noqo bogga', statusTitle:'Hubinta xaaladda codsiga', statusText:'Hubinta tooska ah weli ma shaqaynayso sababtoo ah adeegga codsiga ammaan ah lama xirin. Boggan wax xog codsi ah kama raadinayo.', adminTitle:'Dib-u-eegista maamulka waa la ilaaliyey', adminText:'Liiska codsiyada, hubinta dukumentiyada, oggolaanshaha/diidmada, codsiga xog dheeraad ah iyo daabacaadda dhakhaatiirta waa la joojiyey ilaa la hirgeliyo xaqiijin maamul oo server-ku hubiyo.', restart:'Bilow codsi kale' }
+};
+
+export default function DoctorPartnershipExperience() {
+  const host = useLanguage();
+  const lang = host.lang as Lang;
+  const t = translations[lang] || translations.en;
+  const [stage, setStage] = useState<Stage>('home');
+  const [agreement, setAgreement] = useState<AgreementResult | null>(null);
+  const [draft, setDraft] = useState<DoctorApplication | null>(null);
+  const w = words[lang] || words.en;
+  const value = { lang, setLang: (next: Lang) => host.setLang(next), t: (key: string) => t[key] || translations.en[key] || key, dir: host.dir };
+  const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50';
+  const secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-gray-700 px-5 py-3 font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800';
+  return <I18nContext.Provider value={value}>
+    <main dir={host.dir} className="min-h-screen bg-gray-50 py-8 dark:bg-gray-950 sm:py-12">
+      <div className="mx-auto max-w-5xl px-4">
+        <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 p-7 text-white shadow-xl sm:p-10">
+          <div className="mb-6 flex items-center gap-3"><img src="/prime-health-app-icon.png" alt="Prime Health Consultation" className="h-12 w-12 rounded-xl bg-white object-contain p-1" /><span className="text-sm font-semibold text-teal-100">Prime Health Consultation</span></div>
+          <div className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs">{lang.toUpperCase()} · Doctor Partnership</div>
+          <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">{w.title}</h1><p className="mt-4 max-w-2xl leading-8 text-teal-50">{w.subtitle}</p>
+        </header>
+
+        {stage === 'home' && <>
+          <section className="mt-7 grid gap-4 md:grid-cols-3">
+            {[{Icon:Handshake,title:w.agreement,desc:w.steps[0]},{Icon:FileText,title:w.application,desc:w.steps[1]},{Icon:ClipboardCheck,title:w.status,desc:w.steps[2]}].map(({Icon,title,desc})=><article key={title} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"><Icon className="h-6 w-6 text-teal-700 dark:text-teal-400"/><h2 className="mt-3 font-bold text-gray-900 dark:text-white">{title}</h2><p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">{desc}</p></article>)}
+          </section>
+          <section className="mt-7 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.flow}</h2><ol className="mt-5 grid gap-3 md:grid-cols-3">{w.steps.map((s,i)=><li key={s} className="flex items-start gap-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-800"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 font-bold text-white">{i+1}</span><span className="text-sm leading-6 text-gray-700 dark:text-gray-200">{s}</span></li>)}</ol><div className="mt-6 flex flex-col gap-3 sm:flex-row"><button className={button} onClick={()=>setStage('agreement')}>{w.start}<ArrowRight className="h-4 w-4"/></button><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button></div></section>
+          <div className="mt-4 flex flex-wrap gap-3"><button className="text-sm font-semibold text-teal-700 underline dark:text-teal-400" onClick={()=>setStage('admin')}>{w.admin}</button></div>
+        </>}
+
+        {stage === 'agreement' && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button><span className="text-xs text-gray-500">1 / 2</span></div><Agreement onContinue={(result)=>{setAgreement(result);setStage('apply');window.scrollTo({top:0,behavior:'smooth'});}}/></section>}
+
+        {stage === 'apply' && agreement && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('agreement')}><ArrowLeft className="h-4 w-4"/>{w.agreement}</button><span className="text-xs text-gray-500">2 / 2</span></div><Apply agreement={agreement} onBackToAgreement={()=>setStage('agreement')} onSuccess={(app)=>{setDraft(app);setStage('preview');window.scrollTo({top:0,behavior:'smooth'});}}/></section>}
+
+        {stage === 'preview' && draft && <section className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30 sm:p-9"><ShieldCheck className="h-9 w-9 text-amber-700 dark:text-amber-400"/><h2 className="mt-4 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{w.previewTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.previewText}</p><div className="mt-5 rounded-xl border border-amber-300/70 bg-white/70 p-4 dark:bg-black/20"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">{w.ref}</div><div className="mt-1 break-all font-mono text-lg font-bold text-gray-900 dark:text-white">{draft.applicationId}</div><p className="mt-2 text-sm text-amber-900 dark:text-amber-100/80">{draft.professionalName} · {draft.specialty}</p></div><div className="mt-6 flex flex-wrap gap-3"><button className={button} onClick={()=>{setDraft(null);setAgreement(null);setStage('home')}}>{w.restart}</button><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button></div></section>}
+
+        {stage === 'status' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.statusTitle}</h2><p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">{w.statusText}</p><button className={secondary+' mt-5'} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button></section>}
+
+        {stage === 'admin' && <section className="mt-8 rounded-2xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30"><ShieldCheck className="h-8 w-8 text-amber-700 dark:text-amber-400"/><h2 className="mt-3 text-xl font-bold text-amber-950 dark:text-amber-100">{w.adminTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.adminText}</p><button className={secondary+' mt-5'} onClick={()=>setStage('home')}>{w.home}</button></section>}
+      </div>
+    </main>
+  </I18nContext.Provider>;
+}
