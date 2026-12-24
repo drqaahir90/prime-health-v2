@@ -145,6 +145,9 @@ export async function reviewApplication(
     changes.approvedBy = adminEmail;
     changes.profilePublished = true;
     changes.websiteUrl = 'https://prime-health-consultion.pages.dev/';
+  }
+  await updateDoc(doc(partnershipDb, 'applications', app.applicationId), changes);
+  if (status === 'approved') {
     await setDoc(doc(partnershipDb, 'doctors', app.applicationId), {
       applicationId: app.applicationId,
       fullName: app.fullName,
@@ -161,7 +164,6 @@ export async function reviewApplication(
       visible: true,
     });
   }
-  await updateDoc(doc(partnershipDb, 'applications', app.applicationId), changes);
 }
 
 export async function signOutPartnershipAdmin() { await signOut(partnershipAdminAuth); }
