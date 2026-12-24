@@ -6,7 +6,7 @@ import {
   onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword,
   signOut, type User
 } from 'firebase/auth';
-import { partnershipAuth, partnershipDb } from './firebase';
+import { partnershipAuth, partnershipDb, partnershipAuthReady } from './firebase';
 
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
 
@@ -71,6 +71,7 @@ function makeId() {
 export function generateApplicationId() { return makeId(); }
 
 async function ensureApplicant(): Promise<User> {
+  await partnershipAuthReady;
   if (partnershipAuth.currentUser) return partnershipAuth.currentUser;
   const credential = await signInAnonymously(partnershipAuth);
   return credential.user;
@@ -109,6 +110,7 @@ export async function getApplicationByApplicationId(applicationId: string): Prom
 }
 
 export async function signInPartnershipAdmin(email: string, password: string) {
+  await partnershipAuthReady;
   const credential = await signInWithEmailAndPassword(partnershipAuth, email.trim(), password);
   const admin = await getDoc(doc(partnershipDb, 'admins', credential.user.email || email.trim()));
   if (!admin.exists() || admin.data().role !== 'admin') {
