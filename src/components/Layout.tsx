@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check } from 'lucide-react';
+import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check, Handshake } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { db } from '../lib/db';
@@ -40,6 +40,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const navLinks = [
     { to: '/', label: t('nav.home', 'Home') },
     { to: '/doctors', label: t('nav.doctors', 'Doctors') },
+    { to: '/doctor-partnership', label: <span className="inline-flex items-center gap-1.5"><Handshake className="w-4 h-4" />{lang === 'ar' ? 'شراكة الأطباء' : lang === 'so' ? 'Iskaashiga Dhakhaatiirta' : 'Doctor Partnership'}</span> },
     { to: '/services', label: t('nav.services', 'Services') },
     { to: '/blog', label: t('nav.blog', 'Blog') },
     { to: '/faq', label: t('nav.faq', 'FAQ') },
