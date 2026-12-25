@@ -6,7 +6,7 @@ import { getFirestore } from 'firebase/firestore';
 // existing medical-academic-app project, never in the host application's database.
 const APP_NAME = 'doctor-partnership-applicant';
 const config = {
-  apiKey: 'AIzaSyBn56HOZ5b8-LeY_YgHk8mOHdHeEnumKBY',
+  apiKey: 'AIzaSyAl7aDEHCTo2kTW9lozip4lvGjjt6pCTLU',
   authDomain: 'medical-academic-app.firebaseapp.com',
   projectId: 'medical-academic-app',
   storageBucket: 'medical-academic-app.firebasestorage.app',
