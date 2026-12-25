@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Stethoscope, ClipboardList, CreditCard, Clock, CheckCircle, XCircle, FileText } from 'lucide-react';
+import { Users, Stethoscope, ClipboardList, CreditCard, Clock, CheckCircle, XCircle, FileText, Handshake } from 'lucide-react';
 import { db } from '../lib/db';
 
 export default function Dashboard() {
@@ -75,7 +75,7 @@ export default function Dashboard() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">Dashboard</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1><Link to="/admin/doctor-partnership" className="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-primary-700"><Handshake className="h-4 w-4" /> Doctor Partnership Applications</Link></div>
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">

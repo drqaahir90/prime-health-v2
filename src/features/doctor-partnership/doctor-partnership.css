@@ -1,0 +1,42 @@
+@theme {
+  --color-medblue: #0d9488;
+  --color-medblue-dark: #0f766e;
+  --color-turquoise: #14b8a6;
+  --color-turquoise-dark: #0f766e;
+  --color-navy: #134e4a;
+  --color-navy-light: #115e59;
+  --color-cream: #f0fdfa;
+}
+.doctor-partnership-content .card {
+  background: var(--color-white, #fff);
+  border: 1px solid #e5e7eb;
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.06);
+}
+.doctor-partnership-content .sig-canvas {
+  touch-action: none;
+  background: #fff;
+  border-radius: .75rem;
+  border: 1.5px dashed #14b8a6;
+  cursor: crosshair;
+  width: 100%;
+  display: block;
+}
+.dark .doctor-partnership-content .card { background: #111827; border-color: #374151; }
+.dark .doctor-partnership-content .text-navy { color: #f3f4f6; }
+.dark .doctor-partnership-content .bg-white { background-color: #1f2937; }
+.dark .doctor-partnership-content .bg-cream { background-color: #1f2937; }
+.dark .doctor-partnership-content .text-slate-600,
+.dark .doctor-partnership-content .text-slate-700 { color: #d1d5db; }
+.dark .doctor-partnership-content .border-slate-200,
+.dark .doctor-partnership-content .border-slate-100 { border-color: #374151; }
+
+/* Accessible contrast for partnership inputs in light and dark themes */
+.doctor-partnership-content input:not([type="checkbox"]), .doctor-partnership-content textarea, .doctor-partnership-content select { color:#111827; background-color:#fff; border-color:#cbd5e1; }
+.doctor-partnership-content input::placeholder, .doctor-partnership-content textarea::placeholder { color:#64748b; opacity:1; }
+.dark .doctor-partnership-content input:not([type="checkbox"]), .dark .doctor-partnership-content textarea, .dark .doctor-partnership-content select { color:#f9fafb; background-color:#1f2937; border-color:#4b5563; }
+.dark .doctor-partnership-content input::placeholder, .dark .doctor-partnership-content textarea::placeholder { color:#9ca3af; }
+.doctor-partnership-content .sig-canvas { background-color:#fff; border-color:#0d9488; }
+.doctor-partnership-content .text-slate-500 { color:#64748b; }
+.dark .doctor-partnership-content .text-slate-500 { color:#9ca3af; }
+.dark .doctor-partnership-content .text-navy { color:#f9fafb; }
