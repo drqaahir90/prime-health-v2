@@ -26,21 +26,32 @@ export default function DoctorPartnershipAdmin() {
   const [note,setNote]=useState('');
   const [checklist,setChecklist]=useState<DocumentsChecklist>(emptyChecklist);
   const [received,setReceived]=useState(false);
-  const [actionBusy,setActionBusy]=useState(false);\n  const [deletingId,setDeletingId]=useState('');
+  const [actionBusy,setActionBusy]=useState(false);
+  const [deletingId,setDeletingId]=useState('');
 
   useEffect(()=>{ if(!admin) return; return subscribeAdminApplications(setApps,e=>setError(e.message)); },[admin]);
   useEffect(()=>{ if(!selected) return; const fresh=apps.find(a=>a.applicationId===selected.applicationId); if(fresh) setSelected(fresh); },[apps]);
   useEffect(()=>{ if(!selected) return; setChecklist(selected.documentsChecklist || emptyChecklist); setReceived(!!selected.documentsReceived); setNote(selected.adminNote || ''); },[selected?.applicationId]);
 
   const counts=useMemo(()=>({all:apps.length,pending:apps.filter(a=>a.status==='pending').length,approved:apps.filter(a=>a.status==='approved').length,rejected:apps.filter(a=>a.status==='rejected').length,needs_info:apps.filter(a=>a.status==='needs_info').length}),[apps]);
-  const filtered=useMemo(()=>apps.filter(a=>(filter==='all'||a.status===filter)&&[a.fullName,a.professionalName,a.applicationId,a.specialty,a.country,a.email].some(v=>(v||'').toLowerCase().includes(search.toLowerCase()))),[apps,filter,search]);\n  const allDocumentsVerified = DOCS.every(d => checklist[d.key]);
+  const filtered=useMemo(()=>apps.filter(a=>(filter==='all'||a.status===filter)&&[a.fullName,a.professionalName,a.applicationId,a.specialty,a.country,a.email].some(v=>(v||'').toLowerCase().includes(search.toLowerCase()))),[apps,filter,search]);
+  const allDocumentsVerified = DOCS.every(d => checklist[d.key]);
 
   async function login(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{const u=await signInPartnershipAdmin(email,password);setAdmin(u.email);setPassword('');}catch(err){setError(err instanceof Error?err.message:'Unable to sign in.');}finally{setBusy(false);}}
   async function logout(){await signOutPartnershipAdmin();setAdmin('');setApps([]);setSelected(null);}
   async function saveDocs(){if(!selected)return;if(received&&!allDocumentsVerified){setError('Complete every required document check before marking documents verified.');return;}setActionBusy(true);try{await setDocumentsReceived(selected,admin,received,checklist);setError('');}catch(err){setError(err instanceof Error?err.message:'Could not save verification.');}finally{setActionBusy(false);}}
   async function decide(status:ApplicationStatus){if(!selected)return;if(status==='approved'&&(!received||!allDocumentsVerified)){setError('Verify every required document and save the verification before approval.');return;}setActionBusy(true);try{await reviewApplication(selected,status,admin,note);setSelected(null);setError('');}catch(err){setError(err instanceof Error?err.message:'Could not update application.');}finally{setActionBusy(false);}}
 
-  async function removeApplication(app:DoctorApplication){\n    if(app.status==='approved') return;\n    const confirmed=window.confirm('Permanently delete application '+app.applicationId+'? This cannot be undone.');\n    if(!confirmed) return;\n    setDeletingId(app.applicationId);setError('');\n    try{await deletePartnershipApplication(app,admin);if(selected?.applicationId===app.applicationId)setSelected(null);}\n    catch(err){setError(err instanceof Error?err.message:'Could not delete application.');}\n    finally{setDeletingId('');}\n  }\n  const panel='rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900';
+  async function removeApplication(app:DoctorApplication){
+    if(app.status==='approved') return;
+    const confirmed=window.confirm('Permanently delete application '+app.applicationId+'? This cannot be undone.');
+    if(!confirmed) return;
+    setDeletingId(app.applicationId);setError('');
+    try{await deletePartnershipApplication(app,admin);if(selected?.applicationId===app.applicationId)setSelected(null);}
+    catch(err){setError(err instanceof Error?err.message:'Could not delete application.');}
+    finally{setDeletingId('');}
+  }
+  const panel='rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900';
   const btn='rounded-xl px-3 py-2 text-sm font-semibold transition disabled:opacity-50';
   if(!admin) return <section className="mx-auto max-w-lg py-8"><div className={panel}><div className="mb-2 text-xs font-bold uppercase tracking-wider text-teal-700">Prime Health Consultation</div><h1 className="text-2xl font-extrabold text-gray-900 dark:text-white">Doctor Partnership Administration</h1><p className="mt-2 text-sm text-gray-500">Secure administrator access to partnership applications.</p><form onSubmit={login} className="mt-6 grid gap-3"><label className="grid gap-1 text-sm font-medium">Administrator email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className="rounded-xl border border-gray-300 bg-transparent px-3 py-3 dark:border-gray-700"/></label><label className="grid gap-1 text-sm font-medium">Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="rounded-xl border border-gray-300 bg-transparent px-3 py-3 dark:border-gray-700"/></label>{error&&<p className="rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{error}</p>}<button disabled={busy} className={btn+' bg-teal-700 py-3 text-white'}>{busy?'Signing in…':'Sign in'}</button></form></div></section>;
 
