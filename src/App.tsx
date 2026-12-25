@@ -28,6 +28,7 @@ const BlogDetail = lazy(() => import('./pages/Blog').then(m => ({ default: m.Blo
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Contact = lazy(() => import('./pages/Contact'));
 const DoctorPartnershipExperience = lazy(() => import('./features/doctor-partnership/DoctorPartnershipExperience'));
+const DoctorPartnershipAdmin = lazy(() => import('./features/doctor-partnership/DoctorPartnershipAdmin'));
 const ConsultationForm = lazy(() => import('./pages/ConsultationForm'));
 const PaymentPage = lazy(() => import('./pages/PaymentPage'));
 const Login = lazy(() => import('./pages/Login'));
@@ -91,7 +92,7 @@ function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="home" element={<HomeManager />} />
           <Route path="doctors" element={<DoctorManager />} />
-          <Route path="doctor-partnership" element={<DoctorPartnershipExperience initialStage="admin" />} />
+          <Route path="doctor-partnership" element={<DoctorPartnershipAdmin />} />
           <Route path="services" element={<ServiceManager />} />
           <Route path="blog" element={<BlogManager />} />
           <Route path="faq" element={<FAQManager />} />
