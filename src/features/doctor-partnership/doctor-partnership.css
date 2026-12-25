@@ -30,3 +30,13 @@
 .dark .doctor-partnership-content .text-slate-700 { color: #d1d5db; }
 .dark .doctor-partnership-content .border-slate-200,
 .dark .doctor-partnership-content .border-slate-100 { border-color: #374151; }
+
+/* Accessible contrast for partnership inputs in light and dark themes */
+.doctor-partnership-content input:not([type="checkbox"]), .doctor-partnership-content textarea, .doctor-partnership-content select { color:#111827; background-color:#fff; border-color:#cbd5e1; }
+.doctor-partnership-content input::placeholder, .doctor-partnership-content textarea::placeholder { color:#64748b; opacity:1; }
+.dark .doctor-partnership-content input:not([type="checkbox"]), .dark .doctor-partnership-content textarea, .dark .doctor-partnership-content select { color:#f9fafb; background-color:#1f2937; border-color:#4b5563; }
+.dark .doctor-partnership-content input::placeholder, .dark .doctor-partnership-content textarea::placeholder { color:#9ca3af; }
+.doctor-partnership-content .sig-canvas { background-color:#fff; border-color:#0d9488; }
+.doctor-partnership-content .text-slate-500 { color:#64748b; }
+.dark .doctor-partnership-content .text-slate-500 { color:#9ca3af; }
+.dark .doctor-partnership-content .text-navy { color:#f9fafb; }
