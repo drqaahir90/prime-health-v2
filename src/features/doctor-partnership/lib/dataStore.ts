@@ -1,12 +1,12 @@
 import {
   collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp,
-  setDoc, updateDoc, Timestamp
+  setDoc, updateDoc, writeBatch, Timestamp
 } from 'firebase/firestore';
 import {
   onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword,
   signOut, type User
 } from 'firebase/auth';
-import { partnershipAuth, partnershipAdminAuth, partnershipDb, partnershipAuthReady, partnershipAdminAuthReady } from './firebase';
+import { partnershipAuth, partnershipAdminAuth, partnershipDb, partnershipAdminDb, partnershipAuthReady, partnershipAdminAuthReady } from './firebase';
 
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected' | 'needs_info';
 
@@ -112,7 +112,7 @@ export async function getApplicationByApplicationId(applicationId: string): Prom
 export async function signInPartnershipAdmin(email: string, password: string) {
   await partnershipAdminAuthReady;
   const credential = await signInWithEmailAndPassword(partnershipAdminAuth, email.trim(), password);
-  const admin = await getDoc(doc(partnershipDb, 'admins', credential.user.email || email.trim()));
+  const admin = await getDoc(doc(partnershipAdminDb, 'admins', credential.user.email || email.trim()));
   if (!admin.exists() || admin.data().role !== 'admin') {
     await signOut(partnershipAdminAuth);
     throw new Error('This account is not authorized as a portal administrator.');
@@ -123,9 +123,9 @@ export async function signInPartnershipAdmin(email: string, password: string) {
 export async function getAdminApplications(): Promise<DoctorApplication[]> {
   const user = partnershipAdminAuth.currentUser;
   if (!user?.email) throw new Error('Administrator sign-in required.');
-  const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
+  const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
-  const result = await getDocs(query(collection(partnershipDb, 'applications'), orderBy('submittedAt', 'desc')));
+  const result = await getDocs(query(collection(partnershipAdminDb, 'applications'), orderBy('submittedAt', 'desc')));
   return result.docs.map(s => {
     const data = s.data() as DoctorApplication;
     return { ...data, id: s.id, submittedAt: toMillis(data.submittedAt) };
@@ -146,9 +146,12 @@ export async function reviewApplication(
     changes.profilePublished = true;
     changes.websiteUrl = 'https://prime-health-consultion.pages.dev/';
   }
-  await updateDoc(doc(partnershipDb, 'applications', app.applicationId), changes);
+  // Commit approval and public-profile creation atomically. If either write fails,
+  // Firestore rolls back both, preventing an approved request without its profile.
+  const batch = writeBatch(partnershipAdminDb);
+  batch.update(doc(partnershipAdminDb, 'applications', app.applicationId), changes);
   if (status === 'approved') {
-    await setDoc(doc(partnershipDb, 'doctors', app.applicationId), {
+    batch.set(doc(partnershipAdminDb, 'doctors', app.applicationId), {
       applicationId: app.applicationId,
       fullName: app.fullName,
       professionalName: app.professionalName,
@@ -164,6 +167,7 @@ export async function reviewApplication(
       visible: true,
     });
   }
+  await batch.commit();
 }
 
 export async function signOutPartnershipAdmin() { await signOut(partnershipAdminAuth); }
