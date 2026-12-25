@@ -137,7 +137,7 @@ export async function reviewApplication(
 ) {
   const user = partnershipAdminAuth.currentUser;
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
-  const admin = await getDoc(doc(partnershipDb, 'admins', user.email));
+  const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
   const changes: Record<string, unknown> = { status, adminNote: note };
   if (status === 'approved') {
