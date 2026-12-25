@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp,
+  collection, doc, getDoc, getDocs, serverTimestamp,
   setDoc, updateDoc, writeBatch, Timestamp, onSnapshot
 } from 'firebase/firestore';
 import {
@@ -79,7 +79,37 @@ async function ensureApplicant(): Promise<User> {
 
 function toMillis(value: unknown): number {
   if (value instanceof Timestamp) return value.toMillis();
-  return typeof value === 'number' ? value : 0;
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'number') return value;
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? 0 : parsed;
+  }
+  return 0;
+}
+
+// Firestore document IDs are authoritative. Older submissions may not have
+// applicationId, or it may not match the document ID used when they were saved.
+function getApplicationDocumentId(app: DoctorApplication): string {
+  const id = (app.id || app.applicationId || '').trim();
+  if (!id) throw new Error('This application has no valid Firestore document ID.');
+  return id;
+}
+
+function normalizeApplication(snapshot: { id: string; data: () => Record<string, unknown> }): DoctorApplication {
+  const data = snapshot.data() as unknown as Partial<DoctorApplication>;
+  const submittedAt = toMillis(data.submittedAt);
+  return {
+    ...data,
+    id: snapshot.id,
+    applicationId: (typeof data.applicationId === 'string' && data.applicationId.trim()) || snapshot.id,
+    status: data.status || 'pending',
+    submittedAt,
+  } as DoctorApplication;
+}
+
+function sortApplicationsNewestFirst(apps: DoctorApplication[]): DoctorApplication[] {
+  return apps.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
 }
 
 export async function submitApplication(
@@ -125,11 +155,10 @@ export async function getAdminApplications(): Promise<DoctorApplication[]> {
   if (!user?.email) throw new Error('Administrator sign-in required.');
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
-  const result = await getDocs(query(collection(partnershipAdminDb, 'applications'), orderBy('submittedAt', 'desc')));
-  return result.docs.map(s => {
-    const data = s.data() as DoctorApplication;
-    return { ...data, id: s.id, submittedAt: toMillis(data.submittedAt) };
-  });
+  // Do not use orderBy here: Firestore excludes legacy documents that have no
+  // submittedAt field when an orderBy query is used.
+  const result = await getDocs(collection(partnershipAdminDb, 'applications'));
+  return sortApplicationsNewestFirst(result.docs.map(normalizeApplication));
 }
 
 export async function reviewApplication(
@@ -139,6 +168,7 @@ export async function reviewApplication(
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  const documentId = getApplicationDocumentId(app);
   const changes: Record<string, unknown> = { status, adminNote: note };
   if (status === 'approved') {
     changes.approvedAt = serverTimestamp();
@@ -149,7 +179,7 @@ export async function reviewApplication(
   // Commit approval and public-profile creation atomically. If either write fails,
   // Firestore rolls back both, preventing an approved request without its profile.
   const batch = writeBatch(partnershipAdminDb);
-  batch.update(doc(partnershipAdminDb, 'applications', app.applicationId), changes);
+  batch.update(doc(partnershipAdminDb, 'applications', documentId), changes);
   if (status === 'approved') {
     // The host website's Doctors page reads this same Firestore collection
     // using the Doctor schema (name, position, active, order, etc.).
@@ -194,8 +224,10 @@ export function subscribeAdminApplications(callback: (apps: DoctorApplication[])
   getDoc(adminRef).then(admin => {
     if (cancelled) return;
     if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
-    unsubscribe = onSnapshot(query(collection(partnershipAdminDb, 'applications'), orderBy('submittedAt', 'desc')), snapshot => {
-      callback(snapshot.docs.map(s => { const data = s.data() as DoctorApplication; return { ...data, id: s.id, submittedAt: toMillis(data.submittedAt) }; }));
+    // Read all records first, then sort client-side so legacy records without
+    // submittedAt remain visible and manageable by an administrator.
+    unsubscribe = onSnapshot(collection(partnershipAdminDb, 'applications'), snapshot => {
+      callback(sortApplicationsNewestFirst(snapshot.docs.map(normalizeApplication)));
     }, error => onError?.(error));
   }).catch(error => onError?.(error instanceof Error ? error : new Error(String(error))));
   return () => { cancelled = true; unsubscribe?.(); };
@@ -206,7 +238,7 @@ export async function setDocumentsReceived(app: DoctorApplication, adminEmail: s
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
-  await updateDoc(doc(partnershipAdminDb, 'applications', app.applicationId), {
+  await updateDoc(doc(partnershipAdminDb, 'applications', getApplicationDocumentId(app)), {
     documentsReceived: received,
     ...(checklist ? { documentsChecklist: checklist } : {}),
     documentsReceivedAt: received ? serverTimestamp() : null,
@@ -225,10 +257,16 @@ export function observePartnershipAuth(callback: (user: User | null) => void) {
 export async function deletePartnershipApplication(app: DoctorApplication, adminEmail: string) {
   const user = partnershipAdminAuth.currentUser;
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
-  if (app.status === 'approved') throw new Error('Approved applications cannot be deleted from this queue.');
+  if (app.status === 'approved' || app.profilePublished === true || !!app.approvedAt) {
+    throw new Error('Approved or published applications cannot be deleted from this queue.');
+  }
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  // Protect older approved records even if their application document lacks
+  // modern approval metadata but their public doctor profile already exists.
+  const doctor = await getDoc(doc(partnershipAdminDb, 'doctors', app.applicationId));
+  if (doctor.exists()) throw new Error('This application already has a doctor profile and cannot be deleted here.');
   const batch = writeBatch(partnershipAdminDb);
-  batch.delete(doc(partnershipAdminDb, 'applications', app.applicationId));
+  batch.delete(doc(partnershipAdminDb, 'applications', getApplicationDocumentId(app)));
   await batch.commit();
 }
