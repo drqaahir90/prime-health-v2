@@ -170,11 +170,11 @@ export function Apply({ agreement, onSuccess, onBackToAgreement }: Props) {
           idOrPassport: false,
         },
       });
-// Preview-only: no application record is stored or transmitted.
+// The application has been persisted to Firestore before showing success.
 onSuccess(app);      
     } catch (err) {
       console.error(err);
-      alert("Submission failed. Please try again.");
+      alert(`Submission failed: ${err instanceof Error ? err.message : String(err)}. Please try again.`);
     } finally {
       setSubmitting(false);
     }
