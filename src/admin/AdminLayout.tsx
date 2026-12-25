@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Users, Stethoscope, FileText, HelpCircle,
   MessageSquare, Image, ClipboardList, UserCheck, Pill,
   CreditCard, Phone, Settings, Languages, Palette, Home,
-  Menu, X, LogOut, Heart, ChevronDown, ChevronRight, Download, Upload,
+  Menu, X, LogOut, ChevronDown, ChevronRight, Download, Upload,
   Sun, Moon, Monitor, Handshake
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
