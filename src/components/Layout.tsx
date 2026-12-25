@@ -38,13 +38,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [location.pathname]);
 
   const navLinks = [
-    { to: '/', label: t('nav.home', 'Home') },
-    { to: '/doctors', label: t('nav.doctors', 'Doctors') },
-    { to: '/doctor-partnership', label: <span className="inline-flex items-center gap-1.5"><Handshake className="w-4 h-4" />{lang === 'ar' ? 'شراكة الأطباء' : lang === 'so' ? 'Iskaashiga Dhakhaatiirta' : 'Doctor Partnership'}</span> },
-    { to: '/services', label: t('nav.services', 'Services') },
-    { to: '/blog', label: t('nav.blog', 'Blog') },
-    { to: '/faq', label: t('nav.faq', 'FAQ') },
-    { to: '/contact', label: t('nav.contact', 'Contact') },
+    { to: '/doctors', label: lang === 'ar' ? 'الأطباء' : lang === 'so' ? 'Dhakhaatiirta' : 'Doctors' },
+    { to: '/services', label: lang === 'ar' ? 'الخدمات' : lang === 'so' ? 'Adeegyada' : 'Services' },
+    { to: '/blog', label: lang === 'ar' ? 'المقالات' : lang === 'so' ? 'Maqaalada' : 'Articles' },
+    { to: '/doctor-partnership', label: lang === 'ar' ? 'اطلب الانضمام للأطباء' : lang === 'so' ? 'Codso Iskaashiga Dhakhaatiirta' : 'Join as a Doctor' },
+    { to: '/faq', label: lang === 'ar' ? 'الأسئلة الشائعة' : lang === 'so' ? 'Su’aalaha Badanaa La Isweydiiyo' : 'FAQ' },
+    { to: '/contact', label: lang === 'ar' ? 'التواصل' : lang === 'so' ? 'Xiriir' : 'Contact' },
   ];
 
   const siteName = lang === 'ar' ? settings?.siteNameAr : lang === 'so' ? settings?.siteNameSo : settings?.siteName;
@@ -119,7 +118,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                 <Link
                   key={link.to}
                   to={link.to}
-                  className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                  className={`px-2.5 xl:px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                     location.pathname === link.to
                       ? 'text-primary-600 bg-primary-50 dark:bg-primary-950'
                       : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-gray-800'
@@ -298,7 +297,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
             {/* Quick Links */}
             <div>
-              <h3 className="text-white font-semibold mb-4">{t('nav.home', 'Quick Links')}</h3>
+              <h3 className="text-white font-semibold mb-4">{lang === 'ar' ? 'روابط سريعة' : lang === 'so' ? 'Xiriirro Degdeg ah' : 'Quick Links'}</h3>
               <ul className="space-y-2 text-sm">
                 {navLinks.map(link => (
                   <li key={link.to}>
