@@ -262,6 +262,10 @@ export async function deletePartnershipApplication(app: DoctorApplication, admin
   }
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  // Protect older approved records even if their application document lacks
+  // modern approval metadata but their public doctor profile already exists.
+  const doctor = await getDoc(doc(partnershipAdminDb, 'doctors', app.applicationId));
+  if (doctor.exists()) throw new Error('This application already has a doctor profile and cannot be deleted here.');
   const batch = writeBatch(partnershipAdminDb);
   batch.delete(doc(partnershipAdminDb, 'applications', getApplicationDocumentId(app)));
   await batch.commit();
