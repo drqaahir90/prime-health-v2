@@ -91,6 +91,7 @@ function AppRoutes() {
           <Route index element={<Dashboard />} />
           <Route path="home" element={<HomeManager />} />
           <Route path="doctors" element={<DoctorManager />} />
+          <Route path="doctor-partnership" element={<DoctorPartnershipExperience initialStage="admin" />} />
           <Route path="services" element={<ServiceManager />} />
           <Route path="blog" element={<BlogManager />} />
           <Route path="faq" element={<FAQManager />} />
@@ -116,6 +117,7 @@ function AppRoutes() {
         <Route path="/faq" element={<Layout><FAQ /></Layout>} />
         <Route path="/contact" element={<Layout><Contact /></Layout>} />
         <Route path="/doctor-partnership" element={<Layout><DoctorPartnershipExperience /></Layout>} />
+        <Route path="/doctor-partnership/status" element={<Layout><DoctorPartnershipExperience initialStage="status" /></Layout>} />
         <Route path="/consultation" element={<Layout><ConsultationForm /></Layout>} />
         <Route path="/payment/:id" element={<Layout><PaymentPage /></Layout>} />
         
