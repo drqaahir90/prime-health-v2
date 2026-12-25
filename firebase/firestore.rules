@@ -159,13 +159,16 @@ service cloud.firestore {
     // restricted to a verified administrator. Sensitive operational collections
     // are intentionally excluded from public reads.
     match /{collectionName}/{documentId} {
-      allow read: if isAdmin()
-        || collectionName in [
-          'services', 'blog', 'faq', 'testimonials', 'posters',
+      allow read: if collectionName != 'admins'
+        && collectionName != 'applications'
+        && (isAdmin() || collectionName in [
+          'doctors', 'services', 'blog', 'faq', 'testimonials', 'posters',
           'home_sections', 'contact_info', 'site_settings',
           'theme_settings', 'translations'
-        ];
-      allow create, update, delete: if isAdmin();
+        ]);
+      allow create, update, delete: if collectionName != 'admins'
+        && collectionName != 'applications'
+        && isAdmin();
     }
 
     // Admins and applications have their own explicit, stricter rules above.
