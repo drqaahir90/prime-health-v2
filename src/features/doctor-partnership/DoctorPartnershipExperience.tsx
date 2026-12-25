@@ -65,7 +65,7 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
     <main dir={host.dir} className="min-h-screen bg-gray-50 py-8 dark:bg-gray-950 sm:py-12">
       <div className="mx-auto max-w-5xl px-4">
         <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 p-7 text-white shadow-xl sm:p-10">
-          <div className="mb-6 flex items-center gap-3"><img src="/prime-health-app-icon.png" alt="Prime Health Consultation" className="h-12 w-12 rounded-xl bg-white object-contain p-1" /><span className="text-sm font-semibold text-teal-100">Prime Health Consultation</span></div>
+          <div className="mb-6 flex items-center gap-3"><img src="/prime-health-app-icon.png" alt="Prime Health Consultation" className="h-12 w-12 object-contain" /><span className="text-sm font-semibold text-teal-100">Prime Health Consultation</span></div>
           <div className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs">{lang.toUpperCase()} · Doctor Partnership</div>
           <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">{w.title}</h1><p className="mt-4 max-w-2xl leading-8 text-teal-50">{w.subtitle}</p>
         </header>
