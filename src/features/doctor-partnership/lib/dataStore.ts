@@ -1,6 +1,6 @@
 import {
   collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp,
-  setDoc, updateDoc, writeBatch, Timestamp
+  setDoc, updateDoc, writeBatch, Timestamp, onSnapshot
 } from 'firebase/firestore';
 import {
   onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword,
@@ -183,13 +183,32 @@ export async function reviewApplication(
 }
 
 
-export async function setDocumentsReceived(app: DoctorApplication, adminEmail: string, received: boolean) {
+export type DocumentsChecklist = { professionalPhoto: boolean; medicalDegree: boolean; medicalLicense: boolean; certificates: boolean; cv: boolean; idOrPassport: boolean };
+
+export function subscribeAdminApplications(callback: (apps: DoctorApplication[]) => void, onError?: (error: Error) => void) {
+  const user = partnershipAdminAuth.currentUser;
+  if (!user?.email) throw new Error('Administrator sign-in required.');
+  const adminRef = doc(partnershipAdminDb, 'admins', user.email);
+  let unsubscribe: (() => void) | undefined;
+  let cancelled = false;
+  getDoc(adminRef).then(admin => {
+    if (cancelled) return;
+    if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+    unsubscribe = onSnapshot(query(collection(partnershipAdminDb, 'applications'), orderBy('submittedAt', 'desc')), snapshot => {
+      callback(snapshot.docs.map(s => { const data = s.data() as DoctorApplication; return { ...data, id: s.id, submittedAt: toMillis(data.submittedAt) }; }));
+    }, error => onError?.(error));
+  }).catch(error => onError?.(error instanceof Error ? error : new Error(String(error))));
+  return () => { cancelled = true; unsubscribe?.(); };
+}
+
+export async function setDocumentsReceived(app: DoctorApplication, adminEmail: string, received: boolean, checklist?: DocumentsChecklist) {
   const user = partnershipAdminAuth.currentUser;
   if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
   const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
   if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
   await updateDoc(doc(partnershipAdminDb, 'applications', app.applicationId), {
     documentsReceived: received,
+    ...(checklist ? { documentsChecklist: checklist } : {}),
     documentsReceivedAt: received ? serverTimestamp() : null,
     documentsVerifiedBy: received ? adminEmail : null,
   });
