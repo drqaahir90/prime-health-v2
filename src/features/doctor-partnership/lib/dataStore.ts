@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, getDocs, orderBy, query, serverTimestamp,
+  collection, doc, getDoc, getDocs, serverTimestamp,
   setDoc, updateDoc, writeBatch, Timestamp, onSnapshot
 } from 'firebase/firestore';
 import {
