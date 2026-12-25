@@ -1,4 +1,4 @@
-const CACHE_NAME = 'prime-health-pwa-v1';
+const CACHE_NAME = 'prime-health-pwa-v2';
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
