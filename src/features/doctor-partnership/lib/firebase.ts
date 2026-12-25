@@ -19,6 +19,8 @@ export const partnershipAuth = getAuth(app);
 const adminApp = getApps().find(item => item.name === 'doctor-partnership-admin') || initializeApp(config, 'doctor-partnership-admin');
 export const partnershipAdminAuth = getAuth(adminApp);
 export const partnershipDb = getFirestore(app);
+// Admin Firestore requests must carry the admin app's authenticated ID token.
+export const partnershipAdminDb = getFirestore(adminApp);
 
 // Keep anonymous applicant identity available for same-device status tracking.
 export const partnershipAuthReady = setPersistence(partnershipAuth, browserLocalPersistence);
