@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check, Handshake } from 'lucide-react';
+import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check, Handshake, Home, Stethoscope, Users } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { db } from '../lib/db';
@@ -38,12 +38,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   }, [location.pathname]);
 
   const navLinks = [
-    { to: '/doctors', label: lang === 'ar' ? 'الأطباء' : lang === 'so' ? 'Dhakhaatiirta' : 'Doctors' },
-    { to: '/services', label: lang === 'ar' ? 'الخدمات' : lang === 'so' ? 'Adeegyada' : 'Services' },
-    { to: '/blog', label: lang === 'ar' ? 'المقالات' : lang === 'so' ? 'Maqaalada' : 'Articles' },
-    { to: '/doctor-partnership', label: lang === 'ar' ? 'اطلب الانضمام للأطباء' : lang === 'so' ? 'Codso Iskaashiga Dhakhaatiirta' : 'Join as a Doctor' },
-    { to: '/faq', label: lang === 'ar' ? 'الأسئلة الشائعة' : lang === 'so' ? 'Su’aalaha Badanaa La Isweydiiyo' : 'FAQ' },
-    { to: '/contact', label: lang === 'ar' ? 'التواصل' : lang === 'so' ? 'Xiriir' : 'Contact' },
+    { to: '/', icon: Home, label: lang === 'ar' ? 'الرئيسية' : lang === 'so' ? 'Bogga Hore' : 'Home' },
+    { to: '/services', icon: Stethoscope, label: lang === 'ar' ? 'الخدمات' : lang === 'so' ? 'Adeegyada' : 'Services' },
+    { to: '/doctors', icon: Users, label: lang === 'ar' ? 'الأطباء' : lang === 'so' ? 'Dhakhaatiirta' : 'Doctors' },
+    { to: '/blog', icon: FileText, label: lang === 'ar' ? 'المقالات' : lang === 'so' ? 'Maqaalada' : 'Articles' },
+    { to: '/doctor-partnership', icon: Handshake, label: lang === 'ar' ? 'اطلب الانضمام للأطباء' : lang === 'so' ? 'Codso Iskaashiga Dhakhaatiirta' : 'Join as a Doctor' },
+    { to: '/faq', icon: HelpCircle, label: lang === 'ar' ? 'الأسئلة الشائعة' : lang === 'so' ? 'Su’aalaha Badanaa La Isweydiiyo' : 'FAQ' },
+    { to: '/contact', icon: Phone, label: lang === 'ar' ? 'التواصل' : lang === 'so' ? 'Xiriir' : 'Contact' },
   ];
 
   const siteName = lang === 'ar' ? settings?.siteNameAr : lang === 'so' ? settings?.siteNameSo : settings?.siteName;
@@ -66,7 +67,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col pb-16 lg:pb-0">
       {/* Top bar */}
       {(contact?.phone || contact?.email) && (
         <div className="bg-primary-700 text-white text-xs py-1.5 hidden md:block">
@@ -348,6 +349,20 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
+
+      {/* Professional mobile bottom navigation */}
+      <nav aria-label="Mobile primary navigation" className="lg:hidden fixed inset-x-0 bottom-0 z-[60] border-t border-gray-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur dark:border-gray-800 dark:bg-gray-950/95">
+        <div className="mx-auto grid max-w-xl grid-cols-5 gap-1 py-1.5">
+          {navLinks.filter(link => ['/', '/services', '/doctors', '/doctor-partnership', '/contact'].includes(link.to)).map(link => {
+            const active = location.pathname === link.to || (link.to !== '/' && location.pathname.startsWith(link.to + '/'));
+            const Icon = link.icon;
+            return <Link key={link.to} to={link.to} aria-current={active ? 'page' : undefined} className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-semibold transition-colors ${active ? 'bg-primary-50 text-primary-700 dark:bg-primary-950/60 dark:text-primary-300' : 'text-gray-500 dark:text-gray-400'}`}>
+              <Icon className="h-5 w-5" strokeWidth={active ? 2.4 : 1.8} />
+              <span className="max-w-full truncate">{link.label}</span>
+            </Link>;
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
