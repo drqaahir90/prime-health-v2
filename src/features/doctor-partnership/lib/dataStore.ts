@@ -151,17 +151,29 @@ export async function reviewApplication(
   const batch = writeBatch(partnershipAdminDb);
   batch.update(doc(partnershipAdminDb, 'applications', app.applicationId), changes);
   if (status === 'approved') {
+    // The host website's Doctors page reads this same Firestore collection
+    // using the Doctor schema (name, position, active, order, etc.).
     batch.set(doc(partnershipAdminDb, 'doctors', app.applicationId), {
+      id: app.applicationId,
+      name: app.professionalName || app.fullName,
+      qualification: app.qualification,
+      position: app.specialty,
+      biography: app.biography,
+      photo: '',
+      certificates: app.services || [],
+      serviceIds: [],
+      socialLinks: [],
+      order: 9999,
+      active: true,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
       applicationId: app.applicationId,
       fullName: app.fullName,
       professionalName: app.professionalName,
       specialty: app.specialty,
-      qualification: app.qualification,
       experience: app.experience,
       country: app.country,
-      biography: app.biography,
       languages: app.languages,
-      services: app.services,
       approvedAt: serverTimestamp(),
       approvedBy: adminEmail,
       visible: true,
