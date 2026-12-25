@@ -14,11 +14,11 @@ const words = {
   so: { title:'Bogga Iskaashiga Dhakhaatiirta', subtitle:'Ku soo biir shabakadda xirfadeed ee Prime Health Consultation.', start:'Bilow codsiga iskaashiga', track:'La soco codsi hore', agreement:'Heshiiska iskaashiga', application:'Codsiga dhakhtarka', status:'La socodka codsiga', admin:'Dib u eegista codsiyada', flow:'Habka codsiga', steps:['Akhri heshiiska iskaashiga','Buuxi xogtaada xirfadeed','Hubi xogta ka hor gudbinta ammaan ah'], previewTitle:'Codsiga si guul leh ayaa loo gudbiyey', previewText:'Codsigaaga si ammaan ah ayaa loogu gudbiyey kaydka hadda jira ee Doctor Partnership. Hayso lambarka tixraaca oo isticmaal isla browser-ka si aad ula socoto xaaladda.', ref:'Lambarka tixraaca codsiga', home:'Ku noqo bogga', statusTitle:'Hubinta xaaladda codsiga', statusText:'Geli lambarka tixraaca codsiga adigoo isticmaalaya isla browser-kii aad ku gudbisay. Adiga oo keliya isla fadhigaas ama maamule la oggolaaday ayaa arki kara xaaladda.', adminTitle:'Dib-u-eegista maamulka waa la ilaaliyey', adminText:'Liiska codsiyada, hubinta dukumentiyada, oggolaanshaha/diidmada, codsiga xog dheeraad ah iyo daabacaadda dhakhaatiirta waa la joojiyey ilaa la hirgeliyo xaqiijin maamul oo server-ku hubiyo.', restart:'Bilow codsi kale' }
 };
 
-export default function DoctorPartnershipExperience() {
+export default function DoctorPartnershipExperience({ initialStage = 'home' }: { initialStage?: Stage }) {
   const host = useLanguage();
   const lang = host.lang as Lang;
   const t = translations[lang] || translations.en;
-  const [stage, setStage] = useState<Stage>('home');
+  const [stage, setStage] = useState<Stage>(initialStage);
   const [agreement, setAgreement] = useState<AgreementResult | null>(null);
   const [draft, setDraft] = useState<DoctorApplication | null>(null);
   const [lookupId, setLookupId] = useState('');
@@ -59,9 +59,9 @@ export default function DoctorPartnershipExperience() {
 
         {stage === 'status' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.statusTitle}</h2>
-          <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">أدخل الرقم المرجعي من نفس الجهاز والمتصفح الذي أرسلت منه الطلب. حماية الخصوصية تمنع عرض الطلب من جلسة أخرى.</p>
+          <p className="mt-3 leading-7 text-gray-600 dark:text-gray-300">{w.statusText}</p>
           <form className="mt-5 flex flex-col gap-3 sm:flex-row" onSubmit={async e=>{e.preventDefault();setLookupError('');setLookupResult(null);try{const result=await getApplicationByApplicationId(lookupId.trim());if(!result) setLookupError('لم يتم العثور على طلب مرتبط بهذه الجلسة.');else setLookupResult(result);}catch(err){setLookupError(err instanceof Error?err.message:'تعذر جلب حالة الطلب.');}}}>
-            <input value={lookupId} onChange={e=>setLookupId(e.target.value)} required placeholder="PHC-…" className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-transparent px-4 py-3 text-gray-900 dark:border-gray-700 dark:text-white"/>
+            <input value={lookupId} onChange={e=>setLookupId(e.target.value)} required placeholder="PHC-…" dir="ltr" autoComplete="off" className="min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-500 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"/>
             <button className={button} type="submit">تحقق من الحالة</button>
           </form>
           {lookupError && <p className="mt-3 text-sm text-red-600">{lookupError}</p>}
