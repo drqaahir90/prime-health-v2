@@ -182,6 +182,19 @@ export async function reviewApplication(
   await batch.commit();
 }
 
+
+export async function setDocumentsReceived(app: DoctorApplication, adminEmail: string, received: boolean) {
+  const user = partnershipAdminAuth.currentUser;
+  if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
+  const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
+  if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  await updateDoc(doc(partnershipAdminDb, 'applications', app.applicationId), {
+    documentsReceived: received,
+    documentsReceivedAt: received ? serverTimestamp() : null,
+    documentsVerifiedBy: received ? adminEmail : null,
+  });
+}
+
 export async function signOutPartnershipAdmin() { await signOut(partnershipAdminAuth); }
 export function currentPartnershipUser() { return partnershipAuth.currentUser; }
 export function observePartnershipAuth(callback: (user: User | null) => void) {
