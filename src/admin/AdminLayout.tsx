@@ -142,9 +142,7 @@ export default function AdminLayout() {
       {/* Logo */}
       <div className="p-4 border-b border-gray-200 dark:border-gray-800">
         <Link to="/admin" className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
-            <Heart className="w-4 h-4 text-white" fill="white" />
-          </div>
+          <img src="/prime-health-app-icon.png" alt="Prime Health" className="h-8 w-8 object-contain" />
           <div>
             <span className="font-bold text-gray-900 dark:text-white text-sm block">Prime Health Admin</span>
             <span className="text-xs text-gray-500">{user?.email}</span>
