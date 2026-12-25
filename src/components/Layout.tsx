@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check, Handshake, Home, Stethoscope, Users } from 'lucide-react';
+import { Menu, X, Sun, Moon, Monitor, Globe, ChevronDown, Phone, Mail, Check, Handshake, Home, Stethoscope, Users, FileText, HelpCircle } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useLanguage } from '../contexts/LanguageContext';
 import { db } from '../lib/db';
