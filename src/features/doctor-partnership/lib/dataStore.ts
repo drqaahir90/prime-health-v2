@@ -160,7 +160,7 @@ export async function reviewApplication(
       position: app.specialty,
       biography: app.biography,
       photo: '',
-      certificates: app.services || [],
+      certificates: [],
       serviceIds: [],
       socialLinks: [],
       order: 9999,
