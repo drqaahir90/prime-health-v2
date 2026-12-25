@@ -6,10 +6,9 @@ import { I18nContext, translations, type Lang } from './lib/i18n';
 import { Agreement, type AgreementResult } from './pages/Agreement';
 import { Apply, WHATSAPP_NUMBER } from './pages/Apply';
 import { getApplicationByApplicationId, type DoctorApplication } from './lib/dataStore';
-import DoctorPartnershipAdmin from './DoctorPartnershipAdmin';
 import './doctor-partnership.css';
 
-type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status' | 'admin';
+type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status';
 const words = {
   en: { title:'Doctor Partnership Portal', subtitle:'Join the Prime Health Consultation professional network.', start:'Start partnership application', track:'Track an existing application', agreement:'Partnership agreement', application:'Doctor application', status:'Application tracking', admin:'Application review', flow:'Application journey', steps:['Read the partnership agreement','Complete your professional profile','Review your details before secure submission'], previewTitle:'Application submitted successfully', previewText:'Your application has been securely submitted. Your reference is saved on this device; keep it to track the status from this browser session.', ref:'Application reference', home:'Back to portal', statusTitle:'Application status lookup', statusText:'Enter your application reference and use the same browser session used to submit it. Only that session or an authorized administrator can view the application status.', adminTitle:'Administrative review is protected', adminText:'The review queue, document verification, approval/rejection, requests for additional information, and doctor publishing remain disabled until server-verified administrator authorization is implemented.', restart:'Start another application' },
   ar: { title:'بوابة شراكة الأطباء', subtitle:'انضم إلى الشبكة المهنية لبرايم هيلث للاستشارات.', start:'ابدأ طلب الشراكة', track:'متابعة طلب سابق', agreement:'اتفاقية الشراكة', application:'طلب الطبيب', status:'متابعة الطلب', admin:'مراجعة الطلبات', flow:'مراحل تقديم الطلب', steps:['قراءة اتفاقية الشراكة','إكمال الملف المهني','مراجعة البيانات قبل الإرسال الآمن'], previewTitle:'تم إرسال الطلب بنجاح', previewText:'تم إرسال طلبك بأمان. حُفظ الرقم المرجعي على هذا الجهاز، ويمكنك الرجوع إليه لمتابعة الحالة من جلسة المتصفح نفسها.', ref:'الرقم المرجعي للطلب', home:'العودة إلى البوابة', statusTitle:'الاستعلام عن حالة الطلب', statusText:'أدخل الرقم المرجعي واستخدم جلسة المتصفح نفسها التي أرسلت منها الطلب. لا يمكن عرض حالة الطلب إلا من الجلسة نفسها أو بواسطة مدير مخوّل.', adminTitle:'المراجعة الإدارية محمية', adminText:'قائمة المراجعة والتحقق من المستندات والموافقة أو الرفض وطلب معلومات إضافية ونشر ملفات الأطباء تظل معطلة حتى تنفيذ صلاحيات إدارية موثوقة يمكن التحقق منها خادمياً.', restart:'بدء طلب آخر' },
@@ -65,7 +64,7 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
     <main dir={host.dir} className="min-h-screen bg-gray-50 py-8 dark:bg-gray-950 sm:py-12">
       <div className="mx-auto max-w-5xl px-4">
         <header className="overflow-hidden rounded-3xl bg-gradient-to-br from-teal-800 via-teal-700 to-cyan-700 p-7 text-white shadow-xl sm:p-10">
-          <div className="mb-6 flex items-center gap-3"><img src="/prime-health-app-icon.png" alt="Prime Health Consultation" className="h-12 w-12 rounded-xl bg-white object-contain p-1" /><span className="text-sm font-semibold text-teal-100">Prime Health Consultation</span></div>
+          <div className="mb-6 flex items-center gap-3"><img src="/prime-health-app-icon.png" alt="Prime Health Consultation" className="h-12 w-12 object-contain" /><span className="text-sm font-semibold text-teal-100">Prime Health Consultation</span></div>
           <div className="inline-flex rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs">{lang.toUpperCase()} · Doctor Partnership</div>
           <h1 className="mt-4 text-3xl font-extrabold sm:text-5xl">{w.title}</h1><p className="mt-4 max-w-2xl leading-8 text-teal-50">{w.subtitle}</p>
         </header>
@@ -99,8 +98,6 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
           {lookupResult && <div className="mt-5 rounded-xl border border-gray-200 p-4 dark:border-gray-700"><div className="font-bold text-gray-900 dark:text-white">{lookupResult.professionalName} · {lookupResult.specialty}</div><div className="mt-2 text-sm text-gray-600 dark:text-gray-300">{t.appIdLabel}: {lookupResult.applicationId}</div><div className="mt-2 font-semibold">{t.statusLabel}: {({pending:t.filterPending,approved:t.filterApproved,rejected:t.filterRejected,needs_info:t.filterNeedsInfo} as Record<string,string>)[lookupResult.status] || lookupResult.status}</div>{lookupResult.adminNote && <p className="mt-2 text-sm">{lookupResult.adminNote}</p>}</div>}
           <button className={secondary+' mt-5'} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button>
         </section>}
-
-        {stage === 'admin' && <DoctorPartnershipAdmin />}
 
       </div>
     </main>

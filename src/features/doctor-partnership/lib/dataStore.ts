@@ -219,3 +219,16 @@ export function currentPartnershipUser() { return partnershipAuth.currentUser; }
 export function observePartnershipAuth(callback: (user: User | null) => void) {
   return onAuthStateChanged(partnershipAuth, callback);
 }
+
+
+/** Permanently removes an unapproved application after re-verifying the admin role. */
+export async function deletePartnershipApplication(app: DoctorApplication, adminEmail: string) {
+  const user = partnershipAdminAuth.currentUser;
+  if (!user?.email || user.email !== adminEmail) throw new Error('Administrator session expired.');
+  if (app.status === 'approved') throw new Error('Approved applications cannot be deleted from this queue.');
+  const admin = await getDoc(doc(partnershipAdminDb, 'admins', user.email));
+  if (!admin.exists() || admin.data().role !== 'admin') throw new Error('Administrator access denied.');
+  const batch = writeBatch(partnershipAdminDb);
+  batch.delete(doc(partnershipAdminDb, 'applications', app.applicationId));
+  await batch.commit();
+}
