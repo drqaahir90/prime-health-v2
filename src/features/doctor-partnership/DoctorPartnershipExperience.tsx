@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ClipboardCheck, FileText, Handshake, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { I18nContext, translations, type Lang } from './lib/i18n';
 import { Agreement, type AgreementResult } from './pages/Agreement';
-import { Apply } from './pages/Apply';
+import { Apply, WHATSAPP_NUMBER } from './pages/Apply';
 import { getApplicationByApplicationId, getAdminApplications, reviewApplication, setDocumentsReceived, signInPartnershipAdmin, signOutPartnershipAdmin, type DoctorApplication } from './lib/dataStore';
 import './doctor-partnership.css';
 
@@ -32,6 +32,37 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
   const [adminError, setAdminError] = useState('');
   const [adminBusy, setAdminBusy] = useState(false);
   const w = words[lang] || words.en;
+  const whatsappUrl = useMemo(() => {
+    if (!draft) return '';
+    const messageLang = ((draft.language || draft.agreementLanguage || lang) as Lang);
+    const message = translations[messageLang] || translations.en;
+    const lines = [
+      '*Prime Health Consult — Doctor Partnership Application*',
+      '',
+      message.waMessageReq,
+      '',
+      `*${message.appIdLabel}:* ${draft.applicationId}`,
+      `*${message.fullName}:* ${draft.fullName}`,
+      `*${message.specialty}:* ${draft.specialty}`,
+      `*${message.country}:* ${draft.country}`,
+      `*${message.phone}:* ${draft.phone}`,
+      '',
+      message.waMessageDocs,
+      '',
+      `1) ${message.doc1}`,
+      `2) ${message.doc2}`,
+      `3) ${message.doc3}`,
+      `4) ${message.doc4}`,
+      `5) ${message.doc5}`,
+      `6) ${message.doc6}`,
+    ].join('\\n');
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`;
+  }, [draft, lang]);
+  useEffect(() => {
+    if (stage !== 'preview' || !draft || !whatsappUrl) return;
+    const timer = window.setTimeout(() => window.open(whatsappUrl, '_blank', 'noopener,noreferrer'), 1800);
+    return () => window.clearTimeout(timer);
+  }, [stage, draft?.applicationId, whatsappUrl]);
   const value = { lang, setLang: (next: Lang) => host.setLang(next), t: (key: string) => t[key] || translations.en[key] || key, dir: host.dir };
   const button = 'inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50';
   const secondary = 'inline-flex items-center justify-center gap-2 rounded-xl border border-gray-300 dark:border-gray-700 px-5 py-3 font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-800';
@@ -56,7 +87,7 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
 
         {stage === 'apply' && agreement && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('agreement')}><ArrowLeft className="h-4 w-4"/>{w.agreement}</button><span className="text-xs text-gray-500">2 / 2</span></div><div className="doctor-partnership-content"><Apply agreement={agreement} onBackToAgreement={()=>setStage('agreement')} onSuccess={(app)=>{setDraft(app);setLookupId(app.applicationId);try{localStorage.setItem('phc_doctor_partnership_last_application_id',app.applicationId);}catch{}setStage('preview');window.scrollTo({top:0,behavior:'smooth'});}}/></div></section>}
 
-        {stage === 'preview' && draft && <section className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30 sm:p-9"><ShieldCheck className="h-9 w-9 text-amber-700 dark:text-amber-400"/><h2 className="mt-4 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{w.previewTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.previewText}</p><div className="mt-5 rounded-xl border border-amber-300/70 bg-white/70 p-4 dark:bg-black/20"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">{w.ref}</div><div className="mt-1 break-all font-mono text-lg font-bold text-gray-900 dark:text-white">{draft.applicationId}</div><p className="mt-2 text-sm text-amber-900 dark:text-amber-100/80">{draft.professionalName} · {draft.specialty}</p></div><div className="mt-6 flex flex-wrap gap-3"><button className={button} onClick={()=>{setDraft(null);setAgreement(null);setStage('home')}}>{w.restart}</button><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button></div></section>}
+        {stage === 'preview' && draft && <section className="mt-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 dark:border-amber-900 dark:bg-amber-950/30 sm:p-9"><ShieldCheck className="h-9 w-9 text-amber-700 dark:text-amber-400"/><h2 className="mt-4 text-2xl font-extrabold text-amber-950 dark:text-amber-100">{w.previewTitle}</h2><p className="mt-3 leading-7 text-amber-900 dark:text-amber-100/80">{w.previewText}</p><div className="mt-5 rounded-xl border border-amber-300/70 bg-white/70 p-4 dark:bg-black/20"><div className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-200">{w.ref}</div><div className="mt-1 break-all font-mono text-lg font-bold text-gray-900 dark:text-white">{draft.applicationId}</div><p className="mt-2 text-sm text-amber-900 dark:text-amber-100/80">{draft.professionalName} · {draft.specialty}</p></div><div className="mt-6 flex flex-wrap gap-3"><a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 font-semibold text-white shadow-sm hover:bg-[#1ebe5b]">{(translations[((draft.language || draft.agreementLanguage || lang) as Lang)] || translations.en).openWhatsapp}</a><button className={secondary} onClick={()=>setStage('status')}>{w.track}</button><button className={button} onClick={()=>{setDraft(null);setAgreement(null);setStage('home')}}>{w.restart}</button></div></section>}
 
         {stage === 'status' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
           <h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.statusTitle}</h2>
