@@ -5,7 +5,8 @@ import { useLanguage } from '../../contexts/LanguageContext';
 import { I18nContext, translations, type Lang } from './lib/i18n';
 import { Agreement, type AgreementResult } from './pages/Agreement';
 import { Apply, WHATSAPP_NUMBER } from './pages/Apply';
-import { getApplicationByApplicationId, getAdminApplications, reviewApplication, setDocumentsReceived, signInPartnershipAdmin, signOutPartnershipAdmin, type DoctorApplication } from './lib/dataStore';
+import { getApplicationByApplicationId, type DoctorApplication } from './lib/dataStore';
+import DoctorPartnershipAdmin from './DoctorPartnershipAdmin';
 import './doctor-partnership.css';
 
 type Stage = 'home' | 'agreement' | 'apply' | 'preview' | 'status' | 'admin';
@@ -25,12 +26,6 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
   const [lookupId, setLookupId] = useState(() => { try { return localStorage.getItem('phc_doctor_partnership_last_application_id') || ''; } catch { return ''; } });
   const [lookupResult, setLookupResult] = useState<DoctorApplication | null>(null);
   const [lookupError, setLookupError] = useState('');
-  const [adminEmail, setAdminEmail] = useState('');
-  const [adminPassword, setAdminPassword] = useState('');
-  const [adminUser, setAdminUser] = useState('');
-  const [adminApps, setAdminApps] = useState<DoctorApplication[]>([]);
-  const [adminError, setAdminError] = useState('');
-  const [adminBusy, setAdminBusy] = useState(false);
   const w = words[lang] || words.en;
   const whatsappUrl = useMemo(() => {
     if (!draft) return '';
@@ -78,7 +73,6 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
         <nav aria-label="Doctor partnership navigation" className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-gray-200 bg-white p-2 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <button type="button" onClick={() => setStage('home')} className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${stage === 'home' ? 'bg-teal-700 text-white' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'}`}>Home</button>
           <button type="button" onClick={() => setStage('agreement')} className={`rounded-xl px-5 py-2.5 text-sm font-semibold transition ${stage === 'agreement' || stage === 'apply' ? 'bg-teal-700 text-white' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'}`}>Apply</button>
-          <a href="https://doctor-partnership-phc-application.pages.dev/?utm_source=chatgpt.com#admin" target="_blank" rel="noopener noreferrer" className="rounded-xl px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800">Admin</a>
         </nav>
 
         {stage === 'home' && <>
@@ -86,7 +80,6 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
             {[{Icon:Handshake,title:w.agreement,desc:w.steps[0]},{Icon:FileText,title:w.application,desc:w.steps[1]},{Icon:ClipboardCheck,title:w.status,desc:w.steps[2]}].map(({Icon,title,desc})=><article key={title} className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900"><Icon className="h-6 w-6 text-teal-700 dark:text-teal-400"/><h2 className="mt-3 font-bold text-gray-900 dark:text-white">{title}</h2><p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-400">{desc}</p></article>)}
           </section>
           <section className="mt-7 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900"><h2 className="text-xl font-bold text-gray-900 dark:text-white">{w.flow}</h2><ol className="mt-5 grid gap-3 md:grid-cols-3">{w.steps.map((s,i)=><li key={s} className="flex items-start gap-3 rounded-xl bg-gray-50 p-4 dark:bg-gray-800"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-700 font-bold text-white">{i+1}</span><span className="text-sm leading-6 text-gray-700 dark:text-gray-200">{s}</span></li>)}</ol><div className="mt-6 flex flex-col gap-3 sm:flex-row"><button className={button} onClick={()=>setStage('agreement')}>{w.start}<ArrowRight className="h-4 w-4"/></button><button className={secondary} onClick={()=>setStage("status")}>{w.track}</button></div><div className="mt-4"><Link to="/doctor-partnership/status" className="text-sm font-semibold text-teal-700 underline dark:text-teal-300">{w.track} →</Link></div></section>
-          <div className="mt-4 flex flex-wrap gap-3"><a href="https://doctor-partnership-phc-application.pages.dev/?utm_source=chatgpt.com#admin" target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-teal-700 underline dark:text-teal-400">Admin</a></div>
         </>}
 
         {stage === 'agreement' && <section className="mt-4"><div className="mb-4 flex items-center justify-between"><button className={secondary} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button><span className="text-xs text-gray-500">1 / 2</span></div><div className="doctor-partnership-content"><Agreement onContinue={(result)=>{setAgreement(result);setStage('apply');window.scrollTo({top:0,behavior:'smooth'});}}/></div></section>}
@@ -107,17 +100,8 @@ export default function DoctorPartnershipExperience({ initialStage = 'home' }: {
           <button className={secondary+' mt-5'} onClick={()=>setStage('home')}><ArrowLeft className="h-4 w-4"/>{w.home}</button>
         </section>}
 
-        {stage === 'admin' && <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 dark:border-gray-800 dark:bg-gray-900">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white">{t.adminTitle}</h2>
-          {!adminUser ? <form className="mt-5 grid gap-3" onSubmit={async e=>{e.preventDefault();setAdminBusy(true);setAdminError('');try{const u=await signInPartnershipAdmin(adminEmail,adminPassword);setAdminUser(u.email);setAdminApps(await getAdminApplications());setAdminPassword('');}catch(err){setAdminError(err instanceof Error ? err.message : t.invalidLogin);}finally{setAdminBusy(false);}}}>
-            <input type="email" autoComplete="username" required value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder={t.adminEmail} className="rounded-xl border border-gray-300 bg-transparent px-4 py-3 dark:border-gray-700"/>
-            <input type="password" autoComplete="current-password" required value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder={t.adminPassword} className="rounded-xl border border-gray-300 bg-transparent px-4 py-3 dark:border-gray-700"/>
-            <button className={button} disabled={adminBusy} type="submit">{adminBusy ? t.checkingProfile : t.login}</button>
-          </form> : <div className="mt-4 flex items-center justify-between gap-3"><span className="text-sm text-gray-600 dark:text-gray-300">{adminUser}</span><button className={secondary} onClick={async()=>{await signOutPartnershipAdmin();setAdminUser('');setAdminApps([]);}}>{t.logout}</button></div>}
-          {adminError && <p className="mt-3 text-sm text-red-600">{adminError}</p>}
-          {adminUser && <div className="mt-6 space-y-3">{adminApps.length===0?<p className="text-sm text-gray-500">{t.noApps}</p>:adminApps.map(app=><article key={app.applicationId} className="rounded-xl border border-gray-200 p-4 dark:border-gray-700"><div className="flex flex-wrap items-start justify-between gap-2"><div><div className="font-bold">{app.professionalName} — {app.specialty}</div><div className="mt-1 text-xs text-gray-500">{app.applicationId} · {app.email}</div><div className="mt-1 text-sm">{t.statusLabel}: {({pending:t.filterPending,approved:t.filterApproved,rejected:t.filterRejected,needs_info:t.filterNeedsInfo} as Record<string,string>)[app.status] || app.status}</div></div><div className="flex flex-wrap gap-2"><button className={secondary+' text-xs'} onClick={async()=>{try{await setDocumentsReceived(app,adminUser,!app.documentsReceived);setAdminApps(await getAdminApplications());}catch(err){setAdminError(err instanceof Error?err.message:t.saveDocVerification);}}}>{app.documentsReceived ? t.docsReceivedYes : t.docsReceivedNo}</button>{(['approved','needs_info','rejected'] as const).map(status=><button key={status} disabled={status==='approved'&&!app.documentsReceived} title={status==='approved'&&!app.documentsReceived?t.approveDisabledHint:''} className={secondary+' text-xs disabled:cursor-not-allowed disabled:opacity-40'} onClick={async()=>{const note=status==='needs_info'||status==='rejected'?window.prompt(t.enterNote):'';if((status==='needs_info'||status==='rejected')&&note===null)return;if(status==='needs_info'&&!note?.trim()){setAdminError(t.enterNote);return;}try{await reviewApplication(app,status,adminUser,note||'');setAdminApps(await getAdminApplications());}catch(err){setAdminError(err instanceof Error?err.message:t.adminTitle);}}}>{status==='approved'?t.approve:status==='needs_info'?t.requestInfo:t.reject}</button>)}</div></div><div className="mt-3 grid gap-1 text-sm text-gray-600 dark:text-gray-300"><span>{app.fullName} · {app.country}</span><span>{app.phone} · {app.whatsapp}</span><span>{app.email}</span><p className="whitespace-pre-wrap">{app.biography}</p><span>{t.docsReceivedTitle || t.docVerificationTitle}: {app.documentsReceived ? t.docsReceivedYes : t.docsReceivedNo}</span></div></article>)}</div>}
-          <button className={secondary+' mt-5'} onClick={()=>setStage('home')}>{w.home}</button>
-        </section>}
+        {stage === 'admin' && <DoctorPartnershipAdmin />}
+
       </div>
     </main>
   </I18nContext.Provider>;
