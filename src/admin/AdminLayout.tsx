@@ -5,7 +5,7 @@ import {
   MessageSquare, Image, ClipboardList, UserCheck, Pill,
   CreditCard, Phone, Settings, Languages, Palette, Home,
   Menu, X, LogOut, Heart, ChevronDown, ChevronRight, Download, Upload,
-  Sun, Moon, Monitor
+  Sun, Moon, Monitor, Handshake
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
@@ -34,6 +34,7 @@ const menuGroups = [
     label: 'Clinical',
     items: [
       { to: '/admin/consultations', icon: ClipboardList, label: 'Consultation Manager' },
+      { to: '/admin/doctor-partnership', icon: Handshake, label: 'Doctor Partnership Applications' },
       { to: '/admin/patients', icon: UserCheck, label: 'Patients Manager' },
       { to: '/admin/prescriptions', icon: Pill, label: 'Prescriptions Manager' },
       { to: '/admin/payments', icon: CreditCard, label: 'Payments Manager' },
