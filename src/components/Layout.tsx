@@ -67,7 +67,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col pb-16 lg:pb-0">
+    <div className="min-h-screen flex flex-col pb-20 lg:pb-0">
       {/* Top bar */}
       {(contact?.phone || contact?.email) && (
         <div className="bg-primary-700 text-white text-xs py-1.5 hidden md:block">
